@@ -221,14 +221,28 @@ export async function verifyRouteMetadata(input: {
       },
     ),
   );
+  const linkedInVisible =
+    config.quick_contacts.includes('linkedin') &&
+    config.sections.some((section): boolean => {
+      return section.links.some((link): boolean => {
+        return (
+          link.id === 'linkedin' &&
+          link.enabled !== false &&
+          link.public !== false &&
+          !link.private &&
+          !link.draft
+        );
+      });
+    });
+
   assert.equal(
-    await page.$$eval(
+    await page.$eval(
       '.quick-contacts [data-platform="linkedin"]',
       (icons): number => {
         return icons.length;
       },
     ),
-    1,
+    linkedInVisible ? 1 : 0,
   );
   await page.click('[data-settings-open]');
   await page.waitForSelector('#settings-dialog', {
