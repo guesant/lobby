@@ -4,8 +4,10 @@ minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
 minimumReleaseAgeExclude:
   - '@github/dependency-submission-toolkit@3.0.0'
+  # Renovate security update: minimatch@11.0.8
+  - minimatch@11.0.8
 overrides:
-  minimatch@10: 11.0.3
+  minimatch@10: 11.0.8
   markdownlint>re2js: 2.8.7
   micromark-extension-math>katex: 0.18.2
 allowBuilds:

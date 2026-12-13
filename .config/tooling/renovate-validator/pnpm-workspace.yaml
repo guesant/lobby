@@ -3,7 +3,7 @@ packages:
 minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
 overrides:
-  minimatch@10: 11.0.3
+  minimatch@10: 11.0.8
   'glob@>=9 <14': 14.0.2
 allowBuilds:
   puppeteer: false
@@ -18,3 +18,5 @@ minimumReleaseAgeExclude:
   - '@renovatebot/osv-offline-db@4.5.7'
   - '@renovatebot/osv-offline@4.5.7'
   - renovate@44.201.1
+  # Renovate security update: minimatch@11.0.8
+  - minimatch@11.0.8
