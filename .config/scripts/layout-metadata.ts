@@ -1,6 +1,9 @@
 import { resolveIcon } from '../../website/src/lib/components/resolve-icon.model.ts';
 import { getSiteData } from '../../website/src/lib/features/content/content.server.ts';
-import type { LinkDocument } from '../../website/src/lib/features/content/content.types.ts';
+import type {
+  LinkDocument,
+  LinkRecord,
+} from '../../website/src/lib/features/content/content.types.ts';
 import { textOr } from '../../website/src/lib/features/content/text-or.model.ts';
 import { profilePresentation } from '../../website/src/lib/features/profile/profile-presentation.model.ts';
 import { localizedURL, pagesFor } from './configuration.ts';
@@ -8,6 +11,88 @@ import type { LayoutRoute } from './layout.types.ts';
 import { websiteRoot } from './paths.ts';
 import assert from 'node:assert/strict';
 import type { Page } from 'puppeteer-core';
+
+function expectedQuickContacts(
+  config: LinkDocument,
+  language: string,
+): {
+  icon: string;
+  title: string;
+}[] {
+  const definitions = config.sections.flatMap((section): LinkRecord[] => {
+    return section.links;
+  });
+
+  return config.quick_contacts.flatMap(
+    (id): {
+      icon: string;
+      title: string;
+    }[] => {
+      const link = definitions.find((entry): boolean => {
+        return entry.id === id;
+      });
+
+      if (
+        !link ||
+        link.enabled === false ||
+        link.public === false ||
+        link.private ||
+        link.draft
+      ) {
+        return [];
+      }
+
+      const labels = link.labels[language] ?? link.labels['en'];
+
+      assert.ok(labels, `Missing link labels: ${id}`);
+
+      return [
+        {
+          icon: resolveIcon(link.icon),
+          title: labels.title,
+        },
+      ];
+    },
+  );
+}
+
+async function verifyQuickContacts(
+  page: Page,
+  config: LinkDocument,
+  route: LayoutRoute,
+): Promise<void> {
+  const expected = expectedQuickContacts(config, route.language);
+
+  assert.deepEqual(
+    await page.$eval(
+      '.quick-contacts .quick-contact-link:not(.quick-contact-home)',
+      (
+        links,
+      ): {
+        icon: string | undefined;
+        title: string | null;
+      }[] => {
+        return links.map(
+          (
+            link,
+          ): {
+            icon: string | undefined;
+            title: string | null;
+          } => {
+            const icon = link.querySelector<HTMLElement>('[data-platform]');
+
+            return {
+              icon: icon?.dataset['platform'],
+              title: link.getAttribute('aria-label'),
+            };
+          },
+        );
+      },
+    ),
+    expected,
+    `Quick contacts differ from configuration: ${route.url}`,
+  );
+}
 
 export async function verifyRouteMetadata(input: {
   page: Page;
@@ -222,57 +307,7 @@ export async function verifyRouteMetadata(input: {
       },
     ),
   );
-  const contactDefinitions = config.sections.flatMap((section) => {
-    return section.links;
-  });
-
-  const expectedQuickContacts = config.quick_contacts.flatMap((id) => {
-    const link = contactDefinitions.find((entry): boolean => {
-      return entry.id === id;
-    });
-
-    if (
-      !link ||
-      link.enabled === false ||
-      link.public === false ||
-      link.private ||
-      link.draft
-    ) {
-      return [];
-    }
-
-    const labels = link.labels[route.language] ?? link.labels['en'];
-
-    assert.ok(labels, `Missing link labels: ${id}`);
-
-    return [
-      {
-        icon: resolveIcon(link.icon),
-        title: labels.title,
-      },
-    ];
-  });
-
-  assert.deepEqual(
-    await page.$$eval(
-      '.quick-contacts .quick-contact-link:not(.quick-contact-home)',
-      (links): {
-        icon: string | undefined;
-        title: string | null;
-      }[] => {
-        return links.map((link) => {
-          const icon = link.querySelector<HTMLElement>('[data-platform]');
-
-          return {
-            icon: icon?.dataset['platform'],
-            title: link.getAttribute('aria-label'),
-          };
-        });
-      },
-    ),
-    expectedQuickContacts,
-    `Quick contacts differ from configuration: ${route.url}`,
-  );
+  await verifyQuickContacts(page, config, route);
   await page.click('[data-settings-open]');
   await page.waitForSelector('#settings-dialog', {
     visible: true,
