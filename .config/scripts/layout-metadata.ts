@@ -1,3 +1,4 @@
+import { resolveIcon } from '../../website/src/lib/components/resolve-icon.model.ts';
 import { getSiteData } from '../../website/src/lib/features/content/content.server.ts';
 import type { LinkDocument } from '../../website/src/lib/features/content/content.types.ts';
 import { textOr } from '../../website/src/lib/features/content/text-or.model.ts';
@@ -221,28 +222,56 @@ export async function verifyRouteMetadata(input: {
       },
     ),
   );
-  const linkedInVisible =
-    config.quick_contacts.includes('linkedin') &&
-    config.sections.some((section): boolean => {
-      return section.links.some((link): boolean => {
-        return (
-          link.id === 'linkedin' &&
-          link.enabled !== false &&
-          link.public !== false &&
-          !link.private &&
-          !link.draft
-        );
-      });
+  const contactDefinitions = config.sections.flatMap((section) => {
+    return section.links;
+  });
+
+  const expectedQuickContacts = config.quick_contacts.flatMap((id) => {
+    const link = contactDefinitions.find((entry): boolean => {
+      return entry.id === id;
     });
 
-  assert.equal(
-    await page.$eval(
-      '.quick-contacts [data-platform="linkedin"]',
-      (icons): number => {
-        return icons.length;
+    if (
+      !link ||
+      link.enabled === false ||
+      link.public === false ||
+      link.private ||
+      link.draft
+    ) {
+      return [];
+    }
+
+    const labels = link.labels[route.language] ?? link.labels['en'];
+
+    assert.ok(labels, `Missing link labels: ${id}`);
+
+    return [
+      {
+        icon: resolveIcon(link.icon),
+        title: labels.title,
+      },
+    ];
+  });
+
+  assert.deepEqual(
+    await page.$$eval(
+      '.quick-contacts .quick-contact-link:not(.quick-contact-home)',
+      (links): {
+        icon: string | undefined;
+        title: string | null;
+      }[] => {
+        return links.map((link) => {
+          const icon = link.querySelector<HTMLElement>('[data-platform]');
+
+          return {
+            icon: icon?.dataset['platform'],
+            title: link.getAttribute('aria-label'),
+          };
+        });
       },
     ),
-    linkedInVisible ? 1 : 0,
+    expectedQuickContacts,
+    `Quick contacts differ from configuration: ${route.url}`,
   );
   await page.click('[data-settings-open]');
   await page.waitForSelector('#settings-dialog', {
