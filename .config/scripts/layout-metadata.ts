@@ -5,6 +5,7 @@ import type {
   LinkRecord,
 } from '../../website/src/lib/features/content/content.types.ts';
 import { textOr } from '../../website/src/lib/features/content/text-or.model.ts';
+import { quickLinkVisible } from '../../website/src/lib/features/listings/quick-link-visible.model.ts';
 import { profilePresentation } from '../../website/src/lib/features/profile/profile-presentation.model.ts';
 import { localizedURL, pagesFor } from './configuration.ts';
 import type { LayoutRoute } from './layout.types.ts';
@@ -23,37 +24,31 @@ function expectedQuickContacts(
     return section.links;
   });
 
-  return config.quick_contacts.flatMap(
-    (id): {
-      icon: string;
-      title: string;
-    }[] => {
-      const link = definitions.find((entry): boolean => {
-        return entry.id === id;
-      });
+  const expected: {
+    icon: string;
+    title: string;
+  }[] = [];
 
-      if (
-        !link ||
-        link.enabled === false ||
-        link.public === false ||
-        link.private ||
-        link.draft
-      ) {
-        return [];
-      }
+  for (const id of config.quick_contacts) {
+    const link = definitions.find((entry): boolean => {
+      return entry.id === id;
+    });
 
-      const labels = link.labels[language] ?? link.labels['en'];
+    if (!link || !quickLinkVisible(link)) {
+      continue;
+    }
 
-      assert.ok(labels, `Missing link labels: ${id}`);
+    const labels = link.labels[language] ?? link.labels['en'];
 
-      return [
-        {
-          icon: resolveIcon(link.icon),
-          title: labels.title,
-        },
-      ];
-    },
-  );
+    assert.ok(labels, `Missing link labels: ${id}`);
+
+    expected.push({
+      icon: resolveIcon(link.icon),
+      title: labels.title,
+    });
+  }
+
+  return expected;
 }
 
 async function verifyQuickContacts(
@@ -64,7 +59,7 @@ async function verifyQuickContacts(
   const expected = expectedQuickContacts(config, route.language);
 
   assert.deepEqual(
-    await page.$eval(
+    await page.$$eval(
       '.quick-contacts .quick-contact-link:not(.quick-contact-home)',
       (
         links,
