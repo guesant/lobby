@@ -4,6 +4,8 @@ minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
 minimumReleaseAgeExclude:
   - '@github/dependency-submission-toolkit@3.0.0'
+  # Renovate security update: vite@8.3.7
+  - vite@8.3.7
 overrides:
   minimatch@10: 11.0.3
   markdownlint>re2js: 2.8.7

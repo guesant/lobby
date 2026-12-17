@@ -7,3 +7,5 @@ allowBuilds:
   sharp: true
 minimumReleaseAgeExclude:
   - svelte-check@4.7.8
+  # Renovate security update: vite@8.3.7
+  - vite@8.3.7
