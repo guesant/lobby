@@ -22,7 +22,8 @@ usage() {
     "Usage: ./tasks.sh {check|test|build|clean|{code,format,lint}:{check,fix}|exec 'COMMAND'}" \
     'Moon: moon TASK [ARGS...]' \
     'Checks: workflow-lint, security:check, verify, license:check, license:apply PATH...' \
-    'Stubs: run, package, release, reproducibility, docs, dependency-snapshot, artifact-sbom, provenance, scan-artifact, verify-artifact'
+    'Yii3: run, package, dependency-snapshot, artifact-sbom, scan-artifact, verify-artifact' \
+    'Stubs: release, reproducibility, docs, provenance'
 }
 
 case ${1:---help} in

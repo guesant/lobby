@@ -73,6 +73,14 @@
       "minimumGroupSize": 2
     }
   ],
+  "composer": {
+    "constraints": {
+      "php": "8.4"
+    },
+    "lockFileMaintenance": {
+      "enabled": true
+    }
+  },
   "mise": {
     "lockFileMaintenance": {
       "enabled": true

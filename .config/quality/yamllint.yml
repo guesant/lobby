@@ -3,6 +3,7 @@ ignore: |
   /.build/
   /.cache/
   /.local/
+  /src/vendor/
   /.config/mise/locks/**/aube-lock.yaml
 rules:
   brackets:

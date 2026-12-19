@@ -34,12 +34,22 @@ jobs:
         run: bash .config/lima/ci.sh
       - name: Validate Lima configuration
         run: ./host.sh validate
-      - name: Check infrastructure
+      - name: Lint and check formatting
         run: ./tasks.sh check
-      - name: Test
+      - name: Test Yii3
         run: ./tasks.sh test
-      - name: Build
+      - name: Build Yii3
         run: ./tasks.sh build
+      - name: Verify Yii3 archive
+        run: ./tasks.sh verify-artifact
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: yii3
+          include-hidden-files: true
+          path: |
+            .build/yii3.tar.gz
+            .build/yii3.tar.gz.sha256
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: reports
         if: ${{ !cancelled() }}

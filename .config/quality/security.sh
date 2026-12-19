@@ -38,7 +38,7 @@ scan_trivy() {
 
 trivy() {
   command trivy --cache-dir .cache/trivy "$@" \
-    --skip-dirs .git --skip-dirs .build --skip-dirs .cache --skip-dirs .local
+    --skip-dirs .git --skip-dirs .build --skip-dirs .cache --skip-dirs .local --skip-dirs src/vendor
 }
 
 scan_secrets || status=1

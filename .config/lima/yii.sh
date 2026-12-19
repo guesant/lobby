@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+task=${1:?Yii task required}
+
+install_dependencies() {
+  composer install --no-interaction --no-progress --prefer-dist "$@"
+}
+
+build() (
+  mkdir -p .build
+  stage=$(mktemp -d "$PWD/.build/yii3.XXXXXX")
+  trap 'rm -rf -- "$stage"' EXIT
+  mkdir "$stage/app"
+  tar -C src --exclude=config/.merge-plan.php --exclude=public/assets \
+    -cf - assets composer.json composer.lock config public src yii |
+    tar -xf - -C "$stage/app"
+  cp LICENSES/BSD-3-Clause.txt "$stage/app/LICENSE"
+  cd "$stage/app"
+  mkdir -p public/assets runtime
+  composer validate --no-check-publish
+  install_dependencies --no-dev --optimize-autoloader
+  composer check-platform-reqs --no-dev
+  APP_ENV=prod APP_DEBUG=false php yii hello
+  tar -czf "$stage/yii3.tar.gz" .
+  (cd "$stage" && sha256sum yii3.tar.gz >yii3.tar.gz.sha256)
+  {
+    flock -x 9
+    mv -f -- "$stage/yii3.tar.gz" "$stage/yii3.tar.gz.sha256" "$stage/../"
+  } 9>"$stage/../.yii3.lock"
+)
+
+if [[ $task == build ]]; then
+  build
+  exit
+fi
+
+if [[ $task == dependency-snapshot ]]; then
+  mkdir -p .build
+  snapshot=$(mktemp .build/yii3-dependencies.XXXXXX)
+  trap 'rm -f -- "$snapshot"' EXIT
+  composer --working-dir=src show --locked --format=json >"$snapshot"
+  mv -f -- "$snapshot" .build/yii3-dependencies.json
+  exit
+fi
+
+cd src
+case $task in
+  run)
+    install_dependencies
+    exec php yii serve
+    ;;
+  lint)
+    git ls-files -z --cached --others --exclude-standard --deduplicate -- '*.php' |
+      xargs -0 -r -n 1 php -l
+    php -l yii
+    install_dependencies
+    vendor/bin/psalm --no-cache --no-progress
+    ;;
+  format:check | format:fix)
+    install_dependencies
+    if [[ $task == format:check ]]; then
+      vendor/bin/php-cs-fixer check --using-cache=no
+    else
+      vendor/bin/php-cs-fixer fix --using-cache=no
+    fi
+    ;;
+  test)
+    install_dependencies
+    APP_ENV=test APP_DEBUG=false APP_C3=false composer test
+    ;;
+  *) exit 2 ;;
+esac

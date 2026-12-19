@@ -18,7 +18,10 @@ case ${1:?task required} in
   release | reproducibility | artifact-sbom | provenance | scan-artifact | verify-artifact)
     exec bash tools/release/run.sh "$1"
     ;;
-  build | test | run | docs | dependency-snapshot)
+  build | test | run | dependency-snapshot)
+    exec bash .config/lima/yii.sh "$1"
+    ;;
+  docs)
     printf '%s: skipped until the application exists.\n' "$1"
     ;;
   *)

@@ -97,6 +97,9 @@ format() {
     shfmt -ln posix -i 2 "$1" -- "$toolchain" || status=1
   fi
   hcl "$mode" || status=1
+  if [[ -f src/composer.json ]]; then
+    bash .config/lima/yii.sh "format:$mode" || status=1
+  fi
   python .config/quality/metadata.py "$mode" || status=1
   python .config/quality/format-text.py "$mode" || status=1
   return "$status"
@@ -115,15 +118,24 @@ lint() {
   fi
   python .config/quality/metadata.py lint || status=1
   lint_languages || status=1
+  if [[ -f src/composer.json ]]; then
+    bash .config/lima/yii.sh lint || status=1
+  fi
   yamllint -c .config/quality/yamllint.yml . || status=1
   bash .config/github/workflow-lint.sh || status=1
   if ((${#markdown_files[@]})); then
     markdownlint-cli2 --config .config/quality/markdownlint.yaml "${markdown_files[@]}" || status=1
   fi
   python .config/quality/check-markdown-shell.py || status=1
-  stylelint --config .config/quality/stylelint.json --allow-empty-input '**/*.css' || status=1
-  jscpd --exit-code=1 --ignore "**/mise/locks/**" --reporters console,sarif \
-    --output .build/reports/ci host.sh tasks.sh .config .github || status=1
+  local -a stylesheets
+  mapfile -d '' stylesheets < <(list_files '*.css')
+  if ((${#stylesheets[@]})); then
+    stylelint --config .config/quality/stylelint.json -- "${stylesheets[@]}" || status=1
+  fi
+  # Codeception's suite actors repeat framework boilerplate.
+  jscpd --exit-code=1 --ignore '**/mise/locks/**,**/tests/Support/**,**/tests/_output/**' --reporters console,sarif \
+    --output .build/reports/ci host.sh tasks.sh .config .github \
+    src/src src/config src/assets src/tests src/public/index.php || status=1
   return "$status"
 }
 

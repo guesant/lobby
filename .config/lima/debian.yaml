@@ -25,6 +25,9 @@ provision:
   - mode: system
     file: provision/docker.sh
 
+  - mode: system
+    file: provision/php.sh
+
   - mode: data
     file: toolchain.env
     path: /usr/local/share/unified/toolchain.env

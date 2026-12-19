@@ -29,7 +29,7 @@ cd "$checkout"
 status=0
 bash .config/lima/guest-task.sh unknown || status=$?
 test "$status" -eq 2
-for task in build test run package release; do
+for task in docs release; do
   result=$(bash .config/lima/guest-task.sh "$task")
   [[ $result == "$task: skipped"* ]]
 done

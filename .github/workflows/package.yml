@@ -5,7 +5,7 @@ on:
   workflow_call:
     inputs:
       task:
-        description: Placeholder task to run
+        description: Delivery task to run
         type: string
         required: true
 
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   package:
-    name: Package placeholder
+    name: Package and inspect Yii3
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       - name: Provision Lima on the ephemeral runner
         run: bash .config/lima/ci.sh
-      - name: Run placeholder in Lima
+      - name: Run delivery task in Lima
         env:
           DELIVERY_TASK: ${{ inputs.task || 'package' }}
         run: |
@@ -37,3 +37,22 @@ jobs:
             package | release | reproducibility) ./tasks.sh "$DELIVERY_TASK" ;;
             *) exit 2 ;;
           esac
+      - name: Inspect Yii3 archive
+        if: ${{ !inputs.task || inputs.task == 'package' }}
+        run: |
+          ./tasks.sh verify-artifact
+          ./tasks.sh dependency-snapshot
+          ./tasks.sh artifact-sbom
+          ./tasks.sh scan-artifact
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !inputs.task || inputs.task == 'package' }}
+        with:
+          name: yii3-package
+          include-hidden-files: true
+          path: |
+            .build/yii3.tar.gz
+            .build/yii3.tar.gz.sha256
+            .build/yii3-dependencies.json
+            .build/yii3-sbom.cdx.json
+            .build/yii3-scan.json
+          if-no-files-found: error

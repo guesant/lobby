@@ -4,3 +4,8 @@ version = 1
 path = [".editorconfig", ".gitignore", ".github/**", ".config/**", "tools/**"]
 SPDX-FileCopyrightText = "2026 Gabriel R. Antunes"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = "src/**"
+SPDX-FileCopyrightText = "2008 Yii Software"
+SPDX-License-Identifier = "BSD-3-Clause"
