@@ -1,26 +1,26 @@
 leetcode:
   username: guesant
   metrics:
-    ranking: 1813861
+    ranking: 1838987
     solved: 94
     easy: 60
     medium: 33
     hard: 1
   available:
-    solved: 4110
-    easy: 975
-    medium: 2146
-    hard: 989
+    solved: 4143
+    easy: 980
+    medium: 2162
+    hard: 1001
   profile_url: https://leetcode.com/u/guesant/
   provider: leetcode
-  updated_at: 2026-11-14T19:32:40.452Z
+  updated_at: 2026-12-19T09:18:21.951Z
 github-stats:
   username: guesant
   metrics:
-    followers: 137
-    repositories: 128
-    stars: 91
+    followers: 136
+    repositories: 132
+    stars: 89
     forks: 2
   profile_url: https://github.com/guesant
   provider: github
-  updated_at: 2026-11-14T19:32:40.303Z
+  updated_at: 2026-12-19T09:18:21.741Z
