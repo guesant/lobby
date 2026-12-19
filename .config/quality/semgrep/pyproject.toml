@@ -1,0 +1,11 @@
+[project]
+name = "unified-semgrep"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["semgrep==1.190.0"]
+
+[tool.uv]
+package = false
+# Semgrep 1.190.0 pins vulnerable versions. Remove these overrides once
+# upstream permits the patched dependencies.
+override-dependencies = ["mcp==1.30.0", "wcmatch==11.2"]

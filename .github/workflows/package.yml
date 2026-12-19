@@ -1,0 +1,39 @@
+name: Package
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      task:
+        description: Placeholder task to run
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: package-${{ github.ref }}-${{ inputs.task || 'package' }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Package placeholder
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out infrastructure
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Provision Lima on the ephemeral runner
+        run: bash .config/lima/ci.sh
+      - name: Run placeholder in Lima
+        env:
+          DELIVERY_TASK: ${{ inputs.task || 'package' }}
+        run: |
+          case "$DELIVERY_TASK" in
+            package | release | reproducibility) ./tasks.sh "$DELIVERY_TASK" ;;
+            *) exit 2 ;;
+          esac

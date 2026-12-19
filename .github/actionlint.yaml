@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Gabriel R. Antunes
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+config-variables:
+  - CODE_SCANNING_ENABLED
+  - IMMUTABLE_RELEASES_CONFIGURED
+  - RENOVATE_BOT_LOGIN
+
+self-hosted-runner:
+  # GitHub-hosted labels awaiting inclusion in the pinned actionlint release.
+  labels:
+    - ubuntu-26.04
+    - ubuntu-26.04-arm

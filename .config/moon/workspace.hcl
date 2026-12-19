@@ -1,0 +1,5 @@
+defaultProject = "unified"
+
+projects = {
+  unified = "."
+}

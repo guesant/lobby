@@ -1,0 +1,19 @@
+name: Reproducibility
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: reproducibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reproducibility:
+    name: Reproducibility placeholder
+    permissions:
+      contents: read
+    uses: $/.github/workflows/package.yml
+    with:
+      task: reproducibility

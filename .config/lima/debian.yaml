@@ -1,0 +1,46 @@
+# Use the generic kernel, which includes the 9p driver absent from genericcloud.
+images:
+  - location: https://cloud.debian.org/images/cloud/trixie/20261130-2678/debian-13-generic-amd64-20261130-2678.qcow2
+    arch: x86_64
+    digest: "sha512:34df5beb4e112480ee30c205083cc0890ca2b9f27471b15dcf183799c3c5a547ce0b5fa75fcf1447a353ba077a9da1fee2820ef147027a977c57ffc3f8fe7af0"
+
+vmType: qemu
+arch: x86_64
+cpus: 4
+memory: 4GiB
+disk: 30GiB
+
+mountType: 9p
+mounts: []
+
+containerd:
+  system: false
+  user: false
+
+ssh:
+  forwardAgent: false
+  loadDotSSHPubKeys: false
+
+provision:
+  - mode: system
+    file: provision/docker.sh
+
+  - mode: data
+    file: toolchain.env
+    path: /usr/local/share/unified/toolchain.env
+    permissions: "0644"
+
+  - mode: system
+    file: provision/mise.sh
+
+  - mode: data
+    file: probes/toolchain.sh
+    path: /usr/local/libexec/unified/toolchain-ready
+    permissions: "0755"
+
+probes:
+  - mode: readiness
+    description: Docker Engine, Compose and Mise are ready
+    script: |
+      #!/bin/sh
+      exec /usr/local/libexec/unified/toolchain-ready

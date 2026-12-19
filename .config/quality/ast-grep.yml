@@ -1,0 +1,6 @@
+id: no-direct-eval
+language: JavaScript
+severity: error
+message: Avoid executing strings as JavaScript.
+rule:
+  pattern: eval($CODE)

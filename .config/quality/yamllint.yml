@@ -1,0 +1,9 @@
+ignore: |
+  /.git/
+  /.build/
+  /.cache/
+  /.local/
+  /.config/mise/locks/**/aube-lock.yaml
+rules:
+  brackets:
+    forbid: non-empty

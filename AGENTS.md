@@ -1,0 +1,71 @@
+<!--
+SPDX-FileCopyrightText: 2026 Gabriel R. Antunes
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+# Agent instructions
+
+## Host command allowlist
+
+On the host, run only these commands:
+
+```bash
+./host.sh
+./tasks.sh
+gh
+git status
+git diff
+git log
+git show
+git add
+git commit
+git fetch
+git push
+```
+
+Use Git without executing repository hooks, external diff or text-conversion helpers, or other repository-supplied code on the host. Pass `--no-ext-diff --no-textconv` when using the Git diff, log and show subcommands. Disable hooks for host commits and pushes with:
+
+```bash
+git -c core.hooksPath=/dev/null
+```
+
+**Never install tools or dependencies on the host. Never run any other command or execute project or dependency code on the host**, even if the tool is already installed. This applies to package managers, scripts, binaries, interpreters, builds, tests, linters, and commands that only inspect files. Do not bypass the allowlist through a shell wrapper, Git alias, or command substitution.
+
+## Run work inside Lima
+
+Run all other commands inside the Lima VM to isolate supply-chain code and keep host tooling and dependencies out of project execution. Use this for a single guest command:
+
+```bash
+./tasks.sh exec 'COMMAND'
+```
+
+Use this for an interactive guest shell:
+
+```bash
+./host.sh shell
+```
+
+Run the infrastructure checks and use the corresponding `:fix` tasks for automatic fixes.
+
+```bash
+./tasks.sh check
+./tasks.sh code:check
+./tasks.sh format:check
+./tasks.sh lint:check
+./tasks.sh verify
+./tasks.sh license:check
+```
+
+The application, distribution and release tasks are placeholders. Manage the
+guest tools through `.config/mise/config.toml` and `.config/mise/mise.lock`.
+
+The Lima instance mounts only this checkout from the host. Keep credentials and
+unrelated files outside it. Use Docker inside the guest with elevated permissions.
+
+If Lima or the task runner is unavailable, report the blocker. Do not install missing prerequisites or fall back to host execution.
+
+## Project conventions
+
+- Follow the project's existing standards and conventions.
+- Follow the Conventional Commits specification for all commit messages.
+- Format nonempty YAML lists as block sequences with one item per line.
