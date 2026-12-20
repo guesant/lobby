@@ -21,7 +21,7 @@ node = "24.15.0"
 
 "aqua:hadolint/hadolint" = "2.15.1"
 "pipx:pyflakes" = "4.1.0"
-"npm:@biomejs/biome" = "2.6.10"
+"npm:@biomejs/biome" = "2.6.11"
 "npm:knip" = "6.44.2"
 "npm:@ast-grep/cli" = "0.51.3"
 
