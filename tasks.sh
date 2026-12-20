@@ -21,7 +21,7 @@ usage() {
   printf '%s\n' \
     "Usage: ./tasks.sh {check|test|build|clean|{code,format,lint}:{check,fix}|exec 'COMMAND'}" \
     'Moon: moon TASK [ARGS...]' \
-    'Checks: workflow-lint, security:check, verify, license:check, license:apply PATH...' \
+    'Checks: quality-check, workflow-lint, security:check, verify, license:check, license:apply PATH...' \
     'Yii3: run, package, dependency-snapshot, artifact-sbom, scan-artifact, verify-artifact' \
     'Stubs: release, reproducibility, docs, provenance'
 }
@@ -36,7 +36,7 @@ case ${1:---help} in
     directory=$(dirname -- "${BASH_SOURCE[0]}")
     exec "${directory}/host.sh" exec -- bash .config/lima/guest-task.sh "$command" "$@"
     ;;
-  check | test | build | clean | run | package | release | reproducibility | docs | dependency-snapshot | artifact-sbom | provenance | scan-artifact | verify-artifact | workflow-lint | security:check | verify | license:check | code:check | code:fix | format:check | format:fix | lint:check | lint:fix)
+  check | quality-check | test | build | clean | run | package | release | reproducibility | docs | dependency-snapshot | artifact-sbom | provenance | scan-artifact | verify-artifact | workflow-lint | security:check | verify | license:check | code:check | code:fix | format:check | format:fix | lint:check | lint:fix)
     if [[ $# -ne 1 ]]; then
       usage >&2
       exit 2

@@ -34,8 +34,10 @@ jobs:
         run: bash .config/lima/ci.sh
       - name: Validate Lima configuration
         run: ./host.sh validate
-      - name: Lint and check formatting
-        run: ./tasks.sh check
+      - name: Check quality and security in parallel
+        run: >-
+          ./tasks.sh moon --concurrency 3 exec --on-failure continue
+          unified:quality-check unified:security-check
       - name: Test Yii3
         run: ./tasks.sh test
       - name: Build Yii3

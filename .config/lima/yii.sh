@@ -46,6 +46,9 @@ fi
 
 cd src
 case $task in
+  install)
+    install_dependencies
+    ;;
   run)
     install_dependencies
     exec php yii serve
@@ -54,11 +57,15 @@ case $task in
     git ls-files -z --cached --others --exclude-standard --deduplicate -- '*.php' |
       xargs -0 -r -n 1 php -l
     php -l yii
-    install_dependencies
+    if [[ ${2:-} != --use-installed ]]; then
+      install_dependencies
+    fi
     vendor/bin/psalm --no-cache --no-progress
     ;;
   format:check | format:fix)
-    install_dependencies
+    if [[ ${2:-} != --use-installed ]]; then
+      install_dependencies
+    fi
     if [[ $task == format:check ]]; then
       vendor/bin/php-cs-fixer check --using-cache=no
     else

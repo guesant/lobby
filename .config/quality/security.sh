@@ -47,11 +47,23 @@ scan_trivy() (
   return "$result"
 )
 
-scan_secrets || status=1
-scan_osv || status=1
-scan_trivy || status=1
-UV_PROJECT_ENVIRONMENT="$PWD/.cache/semgrep/venv" \
-  uv run --project .config/quality/semgrep --locked --link-mode copy semgrep scan --metrics off --error --config .config/quality/semgrep.yaml \
-  --sarif-output "$report_dir/semgrep.sarif" . || status=1
+scan_semgrep() {
+  UV_PROJECT_ENVIRONMENT="$PWD/.cache/semgrep/venv" \
+    uv run --project .config/quality/semgrep --locked --link-mode copy semgrep scan --metrics off --error --config .config/quality/semgrep.yaml \
+    --sarif-output "$report_dir/semgrep.sarif" .
+}
 
-exit "$status"
+case ${1:-} in
+  gitleaks) scan_secrets ;;
+  osv) scan_osv ;;
+  trivy) scan_trivy ;;
+  semgrep) scan_semgrep ;;
+  '')
+    scan_secrets || status=1
+    scan_osv || status=1
+    scan_trivy || status=1
+    scan_semgrep || status=1
+    exit "$status"
+    ;;
+  *) exit 2 ;;
+esac

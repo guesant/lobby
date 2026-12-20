@@ -25,6 +25,7 @@ if [[ -d .config/mise/locks ]]; then
   mapfile -d '' generated_toml < <(list_files ':(glob).config/mise/locks/**/*.toml')
 fi
 toolchain=.config/lima/toolchain.env
+php_checks=${2:-}
 
 hcl() (
   local mode=$1 path status=0
@@ -97,7 +98,7 @@ format() {
     shfmt -ln posix -i 2 "$1" -- "$toolchain" || status=1
   fi
   hcl "$mode" || status=1
-  if [[ -f src/composer.json ]]; then
+  if [[ $php_checks != --without-php && -f src/composer.json ]]; then
     bash .config/lima/yii.sh "format:$mode" || status=1
   fi
   python .config/quality/metadata.py "$mode" || status=1
@@ -118,7 +119,7 @@ lint() {
   fi
   python .config/quality/metadata.py lint || status=1
   lint_languages || status=1
-  if [[ -f src/composer.json ]]; then
+  if [[ $php_checks != --without-php && -f src/composer.json ]]; then
     bash .config/lima/yii.sh lint || status=1
   fi
   yamllint -c .config/quality/yamllint.yml . || status=1

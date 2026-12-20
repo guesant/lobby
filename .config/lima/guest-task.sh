@@ -2,11 +2,17 @@
 set -euo pipefail
 
 case ${1:?task required} in
-  check)
+  check | infrastructure-code-check | quality-check | security:check)
     mkdir -p .build/reports/ci
-    bash .config/quality/check.sh 2>&1 | tee .build/reports/ci/check.log
+    log=check.log
+    if [[ $1 == security:check ]]; then
+      log=security.log
+    elif [[ $1 == check ]]; then
+      shift
+    fi
+    bash .config/quality/check.sh "$@" 2>&1 | tee ".build/reports/ci/$log"
     ;;
-  moon | workflow-lint | security:check | verify | license:check | license:apply | code:check | code:fix | format:check | format:fix | lint:check | lint:fix)
+  moon | workflow-lint | verify | license:check | license:apply | code:check | code:fix | format:check | format:fix | lint:check | lint:fix)
     exec bash .config/quality/check.sh "$@"
     ;;
   clean)
