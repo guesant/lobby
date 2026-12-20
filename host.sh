@@ -51,16 +51,44 @@ validate_exec_arguments() {
   fi
 }
 
+validate_no_arguments() {
+  if [[ $# != 0 ]]; then
+    return 2
+  fi
+}
+
+reject_command() {
+  usage >&2
+  return 1
+}
+
+invalid_dispatch() {
+  return 2
+}
+
 validate_command() {
   local command=$1
 
   shift
 
   case ${command} in
-    start | stop | restart | shell | setup | validate)
-      if [[ $# != 0 ]]; then
-        return 2
-      fi
+    start)
+      validate_no_arguments "$@"
+      ;;
+    stop)
+      validate_no_arguments "$@"
+      ;;
+    restart)
+      validate_no_arguments "$@"
+      ;;
+    shell)
+      validate_no_arguments "$@"
+      ;;
+    setup)
+      validate_no_arguments "$@"
+      ;;
+    validate)
+      validate_no_arguments "$@"
       ;;
     logs)
       validate_logs_arguments "$@"
@@ -69,9 +97,7 @@ validate_command() {
       validate_exec_arguments "$@"
       ;;
     *)
-      usage >&2
-
-      return 1
+      reject_command
       ;;
   esac
 }
@@ -119,30 +145,55 @@ start_or_restart() {
   fi
 }
 
+validate_vm() {
+  exec limactl validate "${checkout}/.config/lima/debian.yaml"
+}
+
+stop_vm() {
+  exec limactl stop "${instance}"
+}
+
+open_vm_shell() {
+  start_vm "${checkout}" "${instance}"
+  guest "${checkout}" "${instance}" /bin/bash -il
+}
+
 dispatch_vm_command() {
   local command=$1
 
   case ${command} in
-    start | restart)
+    start)
+      start_or_restart "${command}" "${checkout}" "${instance}"
+      ;;
+    restart)
       start_or_restart "${command}" "${checkout}" "${instance}"
       ;;
     validate)
-      exec limactl validate "${checkout}/.config/lima/debian.yaml"
+      validate_vm
       ;;
     stop)
-      exec limactl stop "${instance}"
+      stop_vm
       ;;
     setup)
-      start_vm "${checkout}" "${instance}"
+      start_or_restart start "${checkout}" "${instance}"
       ;;
     shell)
-      start_vm "${checkout}" "${instance}"
-      guest "${checkout}" "${instance}" /bin/bash -il
+      open_vm_shell
       ;;
     *)
-      return 2
+      invalid_dispatch
       ;;
   esac
+}
+
+run_vm_command() {
+  shift
+  start_vm "${checkout}" "${instance}"
+  guest "${checkout}" "${instance}" "$@"
+}
+
+show_vm_logs() {
+  show_logs "${instance}" "$@"
 }
 
 dispatch_remote_command() {
@@ -152,17 +203,13 @@ dispatch_remote_command() {
 
   case ${command} in
     logs)
-      show_logs "${instance}" "$@"
+      show_vm_logs "$@"
       ;;
     exec)
-      shift
-
-      start_vm "${checkout}" "${instance}"
-
-      guest "${checkout}" "${instance}" "$@"
+      run_vm_command "$@"
       ;;
     *)
-      return 2
+      invalid_dispatch
       ;;
   esac
 }

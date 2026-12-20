@@ -109,6 +109,7 @@ format() {
 lint() {
   local status=0
   shellcheck -x -- "${shell_files[@]}" || status=1
+  python .config/quality/check-bash-cases.py "${shell_files[@]}" || status=1
   if [[ -f $toolchain ]]; then
     # These variables are consumed by the scripts that source the file.
     shellcheck -s sh --exclude=SC2034 -- "$toolchain" || status=1
@@ -155,22 +156,43 @@ apply_lint_fixes() {
   fi
 }
 
-status=0
+check_format() {
+  format -d --check
+}
+
+fix_format() {
+  format -w --write
+}
+
+fix_lint() {
+  apply_lint_fixes && lint
+}
+
+check_code() {
+  local status=0
+  check_format || status=1
+  lint || status=1
+  return "$status"
+}
+
+fix_code() {
+  local status=0
+  apply_lint_fixes || status=1
+  fix_format || status=1
+  lint || status=1
+  return "$status"
+}
+
+reject_code_task() {
+  exit 2
+}
+
 case ${1:?task required} in
-  format:check) format -d --check ;;
-  format:fix) format -w --write ;;
+  format:check) check_format ;;
+  format:fix) fix_format ;;
   lint:check) lint ;;
-  lint:fix) apply_lint_fixes && lint ;;
-  code:check)
-    format -d --check || status=1
-    lint || status=1
-    exit "$status"
-    ;;
-  code:fix)
-    apply_lint_fixes || status=1
-    format -w --write || status=1
-    lint || status=1
-    exit "$status"
-    ;;
-  *) exit 2 ;;
+  lint:fix) fix_lint ;;
+  code:check) check_code ;;
+  code:fix) fix_code ;;
+  *) reject_code_task ;;
 esac

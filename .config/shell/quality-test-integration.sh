@@ -18,6 +18,30 @@ if CI_EVENT=push TASKS_RESULT=failure DEPENDENCY_RESULT=skipped bash .config/git
 fi
 grep -Fq 'Dependency review ended with skipped, expected success.' "$fixture/gate.log"
 grep -Fq 'CI tasks ended with failure.' "$fixture/gate.log"
+cat >"$fixture/valid-case.sh" <<'BASH'
+invoke() { printf '%s\n' "$1"; }
+case "$1" in
+  release) invoke "$1" ;;
+  provenance) invoke "$1" ;;
+esac
+BASH
+cat >"$fixture/invalid-case.sh" <<'BASH'
+invoke() { printf '%s\n' "$1"; }
+case "$1" in
+  release | provenance) invoke "$1" ;;
+  docs) printf '%s\n' "$1" ;;
+  empty) ;;
+  other) invoke "$(date)" ;;
+esac
+BASH
+python .config/quality/check-bash-cases.py "$fixture/valid-case.sh"
+if python .config/quality/check-bash-cases.py "$fixture/invalid-case.sh" 2>"$fixture/case-lint.log"; then
+  printf '%s\n' 'Expected the Bash case linter to reject invalid arms.' >&2
+  exit 1
+fi
+grep -Fq 'invalid-case.sh:3:3: case arm must have exactly one pattern' "$fixture/case-lint.log"
+test "$(grep -c 'case arm must only call one function' "$fixture/case-lint.log")" -eq 3
+
 mkdir -p "$checkout/.config/lima" "$checkout/.build/reports" "$fixture/outside" "$checkout/tools/package/common" "$checkout/tools/release"
 cp .config/lima/guest-{clean,task}.sh "$checkout/.config/lima/"
 cp tools/package/common/build.sh "$checkout/tools/package/common/"

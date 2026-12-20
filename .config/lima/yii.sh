@@ -44,37 +44,51 @@ if [[ $task == dependency-snapshot ]]; then
   exit
 fi
 
+serve_application() {
+  install_dependencies
+  exec php yii serve
+}
+
+lint_php() {
+  git ls-files -z --cached --others --exclude-standard --deduplicate -- '*.php' |
+    xargs -0 -r -n 1 php -l
+  php -l yii
+  prepare_php_checks "$@"
+  vendor/bin/psalm --no-cache --no-progress
+}
+
+prepare_php_checks() {
+  if [[ ${1:-} != --use-installed ]]; then
+    install_dependencies
+  fi
+}
+
+check_php_format() {
+  prepare_php_checks "$@"
+  vendor/bin/php-cs-fixer check --using-cache=no
+}
+
+fix_php_format() {
+  prepare_php_checks "$@"
+  vendor/bin/php-cs-fixer fix --using-cache=no
+}
+
+test_application() {
+  install_dependencies
+  APP_ENV=test APP_DEBUG=false APP_C3=false composer test
+}
+
+reject_task() {
+  exit 2
+}
+
 cd src
 case $task in
-  install)
-    install_dependencies
-    ;;
-  run)
-    install_dependencies
-    exec php yii serve
-    ;;
-  lint)
-    git ls-files -z --cached --others --exclude-standard --deduplicate -- '*.php' |
-      xargs -0 -r -n 1 php -l
-    php -l yii
-    if [[ ${2:-} != --use-installed ]]; then
-      install_dependencies
-    fi
-    vendor/bin/psalm --no-cache --no-progress
-    ;;
-  format:check | format:fix)
-    if [[ ${2:-} != --use-installed ]]; then
-      install_dependencies
-    fi
-    if [[ $task == format:check ]]; then
-      vendor/bin/php-cs-fixer check --using-cache=no
-    else
-      vendor/bin/php-cs-fixer fix --using-cache=no
-    fi
-    ;;
-  test)
-    install_dependencies
-    APP_ENV=test APP_DEBUG=false APP_C3=false composer test
-    ;;
-  *) exit 2 ;;
+  install) install_dependencies ;;
+  run) serve_application ;;
+  lint) lint_php "${@:2}" ;;
+  format:check) check_php_format "${@:2}" ;;
+  format:fix) fix_php_format "${@:2}" ;;
+  test) test_application ;;
+  *) reject_task ;;
 esac

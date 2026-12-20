@@ -33,9 +33,27 @@ jobs:
         env:
           DELIVERY_TASK: ${{ inputs.task || 'package' }}
         run: |
+          run_delivery_task() {
+            ./tasks.sh "$DELIVERY_TASK"
+          }
+
+          reject_delivery_task() {
+            exit 2
+          }
+
           case "$DELIVERY_TASK" in
-            package | release | reproducibility) ./tasks.sh "$DELIVERY_TASK" ;;
-            *) exit 2 ;;
+            package)
+              run_delivery_task
+              ;;
+            release)
+              run_delivery_task
+              ;;
+            reproducibility)
+              run_delivery_task
+              ;;
+            *)
+              reject_delivery_task
+              ;;
           esac
       - name: Inspect Yii3 archive
         if: ${{ !inputs.task || inputs.task == 'package' }}

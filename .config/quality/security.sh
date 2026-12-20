@@ -4,7 +4,6 @@ set -euo pipefail
 report_dir=.build/reports/ci
 mkdir -p "$report_dir"
 
-status=0
 scan_secrets() (
   snapshot=$(mktemp -d)
   trap 'find -P "$snapshot" -depth -delete' EXIT
@@ -53,17 +52,24 @@ scan_semgrep() {
     --sarif-output "$report_dir/semgrep.sarif" .
 }
 
+scan_all() {
+  local status=0
+  scan_secrets || status=1
+  scan_osv || status=1
+  scan_trivy || status=1
+  scan_semgrep || status=1
+  return "$status"
+}
+
+reject_scan() {
+  exit 2
+}
+
 case ${1:-} in
   gitleaks) scan_secrets ;;
   osv) scan_osv ;;
   trivy) scan_trivy ;;
   semgrep) scan_semgrep ;;
-  '')
-    scan_secrets || status=1
-    scan_osv || status=1
-    scan_trivy || status=1
-    scan_semgrep || status=1
-    exit "$status"
-    ;;
-  *) exit 2 ;;
+  '') scan_all ;;
+  *) reject_scan ;;
 esac
