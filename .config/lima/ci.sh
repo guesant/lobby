@@ -10,7 +10,7 @@ url="https://github.com/$LIMA_REPOSITORY/releases/download/$LIMA_VERSION/lima-${
 
 sudo apt-get update
 sudo apt-get satisfy -y --no-install-recommends \
-  'acl (>= 2.3.2-1build1.1)' \
+  'acl (>= 2.3.2-2)' \
   'qemu-system-x86 (>= 1:8.2.2+ds-0ubuntu1.16)' \
   'qemu-utils (>= 1:8.2.2+ds-0ubuntu1.16)' \
   'ovmf (>= 2024.02-2ubuntu0.10)'
