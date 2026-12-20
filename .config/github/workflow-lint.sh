@@ -17,16 +17,27 @@ lint_workflows() (
   mise exec -- actionlint -config-file .github/actionlint.yaml "$directory"/*.y*ml
 )
 
+validate_renovate() {
+  sudo -n docker run --rm --network=none \
+    --mount "type=bind,src=$PWD/.github/renovate.json,dst=/tmp/renovate.json,readonly" \
+    --entrypoint renovate-config-validator \
+    ghcr.io/renovatebot/renovate:45.38.0@sha256:a1ea1f30a26c3d3ae6fdfcaa1698d715a7c6edb11a20da25f72b29ad39475979 \
+    --strict --no-global /tmp/renovate.json
+}
+
+if [[ ${1:-} == --renovate-only ]]; then
+  validate_renovate
+  exit
+fi
+
 status=0
 lint_workflows || status=1
 mise exec -- zizmor --offline --config .github/zizmor.yml --persona=auditor \
   --strict-collection --format=sarif .github/workflows \
   >.build/reports/ci/zizmor.sarif || status=1
 
-sudo -n docker run --rm --network=none \
-  --mount "type=bind,src=$PWD/.github/renovate.json,dst=/tmp/renovate.json,readonly" \
-  --entrypoint renovate-config-validator \
-  ghcr.io/renovatebot/renovate:45.38.0@sha256:a1ea1f30a26c3d3ae6fdfcaa1698d715a7c6edb11a20da25f72b29ad39475979 \
-  --strict --no-global /tmp/renovate.json || status=1
+if [[ ${1:-} != --skip-renovate ]]; then
+  validate_renovate || status=1
+fi
 
 exit "$status"

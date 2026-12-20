@@ -1,4 +1,4 @@
-name: Integration - CI
+name: Integration - Check, Test and Build
 
 on:
   push:
@@ -38,6 +38,9 @@ jobs:
         run: >-
           ./tasks.sh moon --concurrency 3 exec --on-failure continue
           unified:quality-check unified:security-check
+      - name: Validate Renovate configuration
+        if: github.event_name == 'pull_request'
+        run: ./tasks.sh exec 'bash .config/github/workflow-lint.sh --renovate-only'
       - name: Test Yii3
         run: ./tasks.sh test
       - name: Build Yii3
@@ -77,8 +80,7 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.tasks.outputs.report_artifact_id != '' &&
           github.event_name == 'push' &&
-          github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-          vars.CODE_SCANNING_ENABLED == 'true' }}
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     permissions:
       contents: read
       security-events: write # Upload SARIF to GitHub Code Scanning.

@@ -11,7 +11,7 @@ run_moon() {
 }
 
 run_infrastructure_code_check() {
-  exec mise exec -- bash .config/quality/code.sh code:check --without-php
+  exec mise exec -- bash .config/quality/code.sh code:check --without-php --skip-renovate
 }
 
 run_workflow_lint() {

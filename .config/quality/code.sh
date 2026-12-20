@@ -26,6 +26,7 @@ if [[ -d .config/mise/locks ]]; then
 fi
 toolchain=.config/lima/toolchain.env
 php_checks=${2:-}
+workflow_lint_mode=${3:-}
 
 hcl() (
   local mode=$1 path status=0
@@ -124,7 +125,7 @@ lint() {
     bash .config/lima/yii.sh lint || status=1
   fi
   yamllint -c .config/quality/yamllint.yml . || status=1
-  bash .config/github/workflow-lint.sh || status=1
+  bash .config/github/workflow-lint.sh "$workflow_lint_mode" || status=1
   if ((${#markdown_files[@]})); then
     markdownlint-cli2 --config .config/quality/markdownlint.yaml "${markdown_files[@]}" || status=1
   fi
