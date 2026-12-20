@@ -56,8 +56,9 @@ Run the infrastructure checks and use the corresponding `:fix` tasks for automat
 ./tasks.sh license:check
 ```
 
-The application, distribution and release tasks are placeholders. Manage the
-guest tools through `.config/mise/config.toml` and `.config/mise/mise.lock`.
+GitHub Actions runs the shared tasks directly on ephemeral runners. PHP and
+Composer run in the same digest-pinned Docker image locally and in CI. Manage the
+other tools through `.config/mise/config.toml` and `.config/mise/mise.lock`.
 
 The Lima instance mounts only this checkout from the host. Keep credentials and
 unrelated files outside it. Use Docker inside the guest with elevated permissions.

@@ -47,10 +47,12 @@ PYTHON
 )
 
 verify_artifact() {
+  # shellcheck source=.config/docker/php.sh
+  . .config/docker/php.sh
   cd "$1"
   test -f public/index.php
-  composer check-platform-reqs --no-dev
-  APP_ENV=prod APP_DEBUG=false php yii hello
+  run_composer check-platform-reqs --no-dev
+  APP_ENV=prod APP_DEBUG=false run_php_container php yii hello
 }
 
 trivy() {

@@ -27,14 +27,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Provision Lima on the ephemeral runner
-        run: bash .config/lima/ci.sh
-      - name: Run delivery task in Lima
+      - uses: ./.github/actions/setup-task-environment
+      - name: Run delivery task
         env:
           DELIVERY_TASK: ${{ inputs.task || 'package' }}
         run: |
           run_delivery_task() {
-            ./tasks.sh "$DELIVERY_TASK"
+            bash .config/lima/guest-task.sh "$DELIVERY_TASK"
           }
 
           reject_delivery_task() {
@@ -58,10 +57,10 @@ jobs:
       - name: Inspect Yii3 archive
         if: ${{ !inputs.task || inputs.task == 'package' }}
         run: |
-          ./tasks.sh verify-artifact
-          ./tasks.sh dependency-snapshot
-          ./tasks.sh artifact-sbom
-          ./tasks.sh scan-artifact
+          bash .config/lima/guest-task.sh verify-artifact
+          bash .config/lima/guest-task.sh dependency-snapshot
+          bash .config/lima/guest-task.sh artifact-sbom
+          bash .config/lima/guest-task.sh scan-artifact
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !inputs.task || inputs.task == 'package' }}
         with:

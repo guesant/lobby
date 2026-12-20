@@ -57,16 +57,6 @@
       "groupName": "Debian guest APT packages"
     },
     {
-      "matchDatasources": ["deb"],
-      "matchFileNames": [".config/lima/ci.sh"],
-      "registryUrls": [
-        "https://archive.ubuntu.com/ubuntu?suite=resolute&components=main&binaryArch=amd64",
-        "https://archive.ubuntu.com/ubuntu?suite=resolute-updates&components=main&binaryArch=amd64",
-        "https://security.ubuntu.com/ubuntu?suite=resolute-security&components=main&binaryArch=amd64"
-      ],
-      "groupName": "Ubuntu runner APT packages"
-    },
-    {
       "matchManagers": ["mise", "custom.regex"],
       "matchPackageNames": ["uv", "astral-sh/uv"],
       "groupName": "UV toolchain",
@@ -110,6 +100,16 @@
     },
     {
       "customType": "regex",
+      "description": "Yii PHP toolchain image",
+      "managerFilePatterns": ["/^\\.config\\/docker\\/php\\.sh$/"],
+      "matchStrings": [
+        "(?<depName>yiisoftware\\/yii-php):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
       "description": "Renovate runtime and validator image",
       "managerFilePatterns": ["/^\\.config\\/github\\/workflow-lint\\.sh$/"],
       "matchStrings": [
@@ -135,9 +135,7 @@
     {
       "customType": "regex",
       "description": "Minimum versions of APT packages installed by the project",
-      "managerFilePatterns": [
-        "/^\\.config\\/lima\\/(?:ci\\.sh|provision\\/docker\\.sh)$/"
-      ],
+      "managerFilePatterns": ["/^\\.config\\/lima\\/provision\\/docker\\.sh$/"],
       "matchStrings": [
         "'(?<depName>[a-z0-9][a-z0-9.+-]*) \\(>= (?<currentValue>[^\\s)]+)\\)'"
       ],

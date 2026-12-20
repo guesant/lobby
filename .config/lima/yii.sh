@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# shellcheck source=.config/docker/php.sh
+. .config/docker/php.sh
+
 task=${1:?Yii task required}
 
 install_dependencies() {
-  composer install --no-interaction --no-progress --prefer-dist "$@"
+  run_composer install --no-interaction --no-progress --prefer-dist "$@"
 }
 
 build() (
@@ -18,10 +21,10 @@ build() (
   cp LICENSES/BSD-3-Clause.txt "$stage/app/LICENSE"
   cd "$stage/app"
   mkdir -p public/assets runtime
-  composer validate --no-check-publish
+  run_composer validate --no-check-publish
   install_dependencies --no-dev --optimize-autoloader
-  composer check-platform-reqs --no-dev
-  APP_ENV=prod APP_DEBUG=false php yii hello
+  run_composer check-platform-reqs --no-dev
+  APP_ENV=prod APP_DEBUG=false run_php_container php yii hello
   tar -czf "$stage/yii3.tar.gz" .
   (cd "$stage" && sha256sum yii3.tar.gz >yii3.tar.gz.sha256)
   {
@@ -39,22 +42,22 @@ if [[ $task == dependency-snapshot ]]; then
   mkdir -p .build
   snapshot=$(mktemp .build/yii3-dependencies.XXXXXX)
   trap 'rm -f -- "$snapshot"' EXIT
-  composer --working-dir=src show --locked --format=json >"$snapshot"
+  (cd src && run_composer show --locked --format=json) >"$snapshot"
   mv -f -- "$snapshot" .build/yii3-dependencies.json
   exit
 fi
 
 serve_application() {
   install_dependencies
-  exec php yii serve
+  serve_php_container
 }
 
 lint_php() {
   git ls-files -z --cached --others --exclude-standard --deduplicate -- '*.php' |
-    xargs -0 -r -n 1 php -l
-  php -l yii
+    run_php_container xargs -0 -r -n 1 php -l
+  run_php_container php -l yii
   prepare_php_checks "$@"
-  vendor/bin/psalm --no-cache --no-progress
+  run_php_container php vendor/bin/psalm --no-cache --no-progress
 }
 
 prepare_php_checks() {
@@ -65,17 +68,17 @@ prepare_php_checks() {
 
 check_php_format() {
   prepare_php_checks "$@"
-  vendor/bin/php-cs-fixer check --using-cache=no
+  run_php_container php vendor/bin/php-cs-fixer check --using-cache=no
 }
 
 fix_php_format() {
   prepare_php_checks "$@"
-  vendor/bin/php-cs-fixer fix --using-cache=no
+  run_php_container php vendor/bin/php-cs-fixer fix --using-cache=no
 }
 
 test_application() {
   install_dependencies
-  APP_ENV=test APP_DEBUG=false APP_C3=false composer test
+  APP_ENV=test APP_DEBUG=false APP_C3=false run_composer test
 }
 
 reject_task() {
