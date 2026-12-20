@@ -31,15 +31,21 @@ scan_osv() {
   return "$result"
 }
 
-scan_trivy() {
-  trivy fs --no-progress --scanners vuln --severity HIGH,CRITICAL --exit-code 1 \
-    --format sarif --output "$report_dir/trivy.sarif" .
-}
+scan_trivy() (
+  local inventory result=0
+  inventory=$(mktemp) || return
+  trap 'rm -f -- "$inventory"' EXIT
 
-trivy() {
-  command trivy --cache-dir .cache/trivy "$@" \
-    --skip-dirs .git --skip-dirs .build --skip-dirs .cache --skip-dirs .local --skip-dirs src/vendor
-}
+  trivy fs --cache-dir .cache/trivy --no-progress --scanners vuln --list-all-pkgs \
+    --skip-dirs .git --skip-dirs .build --skip-dirs .cache --skip-dirs .local --skip-dirs src/vendor \
+    --format json --output "$inventory" . || return
+
+  trivy convert --severity HIGH,CRITICAL --exit-code 1 \
+    --format sarif --output "$report_dir/trivy.sarif" "$inventory" || result=1
+  trivy convert --format cyclonedx --output "$report_dir/dependencies.cdx.json" "$inventory" || result=1
+  trivy convert --format spdx-json --output "$report_dir/dependencies.spdx.json" "$inventory" || result=1
+  return "$result"
+)
 
 scan_secrets || status=1
 scan_osv || status=1
@@ -47,7 +53,5 @@ scan_trivy || status=1
 UV_PROJECT_ENVIRONMENT="$PWD/.cache/semgrep/venv" \
   uv run --project .config/quality/semgrep --locked --link-mode copy semgrep scan --metrics off --error --config .config/quality/semgrep.yaml \
   --sarif-output "$report_dir/semgrep.sarif" . || status=1
-trivy fs --format cyclonedx --output "$report_dir/dependencies.cdx.json" . || status=1
-trivy fs --format spdx-json --output "$report_dir/dependencies.spdx.json" . || status=1
 
 exit "$status"
