@@ -1,4 +1,4 @@
-name: Reproducibility
+name: Delivery - Reproducibility
 
 on:
   workflow_dispatch:

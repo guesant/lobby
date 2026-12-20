@@ -1,4 +1,4 @@
-name: Package
+name: Delivery - Package
 
 on:
   workflow_dispatch:

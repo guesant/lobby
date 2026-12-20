@@ -1,4 +1,4 @@
-name: CI - OpenSSF Scorecard
+name: Integration - OpenSSF Scorecard
 on:
   push:
     branches:
