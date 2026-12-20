@@ -19,7 +19,7 @@ node = "24.15.0"
 "npm:markdownlint-cli2" = "0.24.2"
 "npm:stylelint" = "16.26.1"
 
-"aqua:hadolint/hadolint" = "2.15.1"
+"aqua:hadolint/hadolint" = "2.16.1"
 "pipx:pyflakes" = "4.1.0"
 "npm:@biomejs/biome" = "2.6.10"
 "npm:knip" = "6.44.2"
