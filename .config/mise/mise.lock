@@ -141,10 +141,13 @@ checksum = "sha256:44836872d9aec49f1e6b52a9a922872db9a2b02d235a616a5681b6a85fec8
 url = "https://nodejs.org/dist/v24.15.0/node-v24.15.0-linux-x64.tar.gz"
 
 [[tools."npm:@ast-grep/cli"]]
-version = "0.51.3"
-aube = { path = "locks/npm-ast-grep-cli/0.51.3", digest = "sha256:1893f789e7fde8af994a4abc7bf756cbeab05c596f4404f5360e42a6168240fd" }
+version = "0.51.4"
+aube = { path = "locks/npm-ast-grep-cli/0.51.4", digest = "sha256:6a81d30e8b73d83484f6faef33cfbd31a7f26d76382e9ba25c5dd4df7b512bc0" }
 backend = "npm:@ast-grep/cli"
-specifiers = ["0.51.3"]
+specifiers = ["0.51.4"]
+
+[tools."npm:@ast-grep/cli".provenance]
+repository = "github.com/ast-grep/ast-grep"
 
 [[tools."npm:@biomejs/biome"]]
 version = "2.6.11"
