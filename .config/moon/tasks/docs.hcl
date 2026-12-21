@@ -1,6 +1,6 @@
 tasks = {
   "docs" = {
-    script = "bash .config/lima/guest-task.sh docs"
+    script = "printf '%s\\n' 'docs: skipped until the application exists.'"
     options = {
       cache = false
     }

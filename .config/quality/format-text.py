@@ -73,7 +73,9 @@ def main() -> int:
             if args.mode == "fix":
                 path.write_bytes(formatted)
             else:
-                print(f"{path}: run ./tasks.sh format:fix to normalize line endings")
+                print(
+                    f"{path}: run ./tatu tasks code format fix to normalize line endings"
+                )
                 failed = True
 
     print(f"Text formatting coverage: {covered_files}/{regular_files} regular files")

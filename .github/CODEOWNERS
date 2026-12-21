@@ -1,6 +1,6 @@
 * @guesant
 /.github/ @guesant
 /.config/lima/ @guesant
-/host.sh @guesant
-/tasks.sh @guesant
+/.config/tasks/ @guesant
+/tatu @guesant
 /tools/ @guesant

@@ -1,6 +1,6 @@
 tasks = {
   "release" = {
-    script = "bash .config/lima/guest-task.sh release"
+    script = "bash tools/release/run.sh release"
     options = {
       cache = false
     }

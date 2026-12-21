@@ -1,6 +1,6 @@
 tasks = {
   "workflow-lint" = {
-    script = "bash .config/lima/guest-task.sh workflow-lint"
+    script = "bash .config/github/workflow-lint.sh"
     options = {
       cache = false
     }

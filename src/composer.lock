@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2eebe939e6d3c492c96b63d05cfaf27f",
+    "content-hash": "2ef824dc6bbf0c3d8ce87adfbe818d76",
     "packages": [
         {
             "name": "alexkart/curl-builder",
@@ -229,6 +229,19 @@
                 "source": "https://github.com/nikic/FastRoute/tree/1.4.0"
             },
             "time": "2026-12-03T21:49:35+00:00"
+        },
+        {
+            "name": "npm-asset/bootstrap",
+            "version": "5.3.9",
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.npmjs.org/bootstrap/-/bootstrap-5.3.9.tgz",
+                "shasum": "08e4c0e371fc43ab2c501cd2d3be445739cd8b13"
+            },
+            "type": "npm-asset",
+            "license": [
+                "MIT"
+            ]
         },
         {
             "name": "psr/container",
@@ -1736,6 +1749,77 @@
             "time": "2025-12-13T10:04:14+00:00"
         },
         {
+            "name": "yiisoft/bootstrap5",
+            "version": "1.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/yiisoft/bootstrap5.git",
+                "reference": "62927188273dab4e958d3be9cca06a00aeadee62"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/yiisoft/bootstrap5/zipball/62927188273dab4e958d3be9cca06a00aeadee62",
+                "reference": "62927188273dab4e958d3be9cca06a00aeadee62",
+                "shasum": ""
+            },
+            "require": {
+                "php": "8.1 - 8.6",
+                "yiisoft/html": "^3.13 || ^4.0",
+                "yiisoft/widget": "^2.0"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95.33",
+                "infection/infection": "^0.29.8 || ^0.35.8",
+                "phpstan/phpstan": "^2.4",
+                "phpunit/phpunit": "^10.5",
+                "rector/rector": "^2.9.7",
+                "shipmonk/composer-dependency-analyser": "^1.8",
+                "spatie/phpunit-watcher": "^1.23",
+                "yiisoft/aliases": "^3.0",
+                "yiisoft/code-style": "^1.1",
+                "yiisoft/di": "^1.0"
+            },
+            "suggest": {
+                "yiisoft/assets": "Register assets with Yiisoft\\Assets\\AssetManager",
+                "yiisoft/files": "Use PathMatcher to filter assets"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Yiisoft\\Bootstrap5\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "description": "Yii Framework Twitter Bootstrap 5 Extension",
+            "keywords": [
+                "bootstrap5",
+                "yii"
+            ],
+            "support": {
+                "chat": "https://t.me/yii3en",
+                "forum": "https://www.yiiframework.com/forum/",
+                "irc": "ircs://irc.libera.chat:6697/yii",
+                "issues": "https://github.com/yiisoft/bootstrap5/issues?state=open",
+                "source": "https://github.com/yiisoft/bootstrap5",
+                "wiki": "https://www.yiiframework.com/wiki/"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/yiisoft",
+                    "type": "github"
+                },
+                {
+                    "url": "https://opencollective.com/yiisoft",
+                    "type": "open_collective"
+                }
+            ],
+            "time": "2026-12-21T14:22:26+00:00",
+            "published-time": "2026-12-21T14:22:45+00:00"
+        },
+        {
             "name": "yiisoft/cache",
             "version": "3.2.0",
             "source": {
@@ -2066,6 +2150,183 @@
             "time": "2026-12-15T09:48:53+00:00"
         },
         {
+            "name": "yiisoft/db",
+            "version": "2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/yiisoft/db.git",
+                "reference": "f9cb0c835641b15f508bce932442647fe9f101ea"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/yiisoft/db/zipball/f9cb0c835641b15f508bce932442647fe9f101ea",
+                "reference": "f9cb0c835641b15f508bce932442647fe9f101ea",
+                "shasum": ""
+            },
+            "require": {
+                "ext-pdo": "*",
+                "php": "8.1 - 8.5",
+                "psr/log": "^2.0|^3.0",
+                "psr/simple-cache": "^2.0|^3.0",
+                "yiisoft/db-implementation": "1.0.0"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "^1.8.3",
+                "ext-mbstring": "*",
+                "friendsofphp/php-cs-fixer": "^3.89.1",
+                "phpunit/phpunit": "^10.5.45",
+                "rector/rector": "^2.6.7",
+                "shipmonk/composer-dependency-analyser": "^1.8",
+                "spatie/phpunit-watcher": "^1.24",
+                "yiisoft/aliases": "^3.0",
+                "yiisoft/di": "^1.3",
+                "yiisoft/dummy-provider": "^1.1",
+                "yiisoft/event-dispatcher": "^1.1",
+                "yiisoft/log": "^2.1",
+                "yiisoft/psr-dummy-provider": "^1.0",
+                "yiisoft/test-support": "^3.0",
+                "yiisoft/var-dumper": "^1.7",
+                "yiisoft/yii-debug": "dev-master"
+            },
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": true,
+                    "target-directory": "tools"
+                },
+                "config-plugin": {
+                    "di": "di.php",
+                    "params": "params.php"
+                },
+                "config-plugin-options": {
+                    "source-directory": "config"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Yiisoft\\Db\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "description": "Database abstraction layer and query builder",
+            "homepage": "https://www.yiiframework.com/",
+            "keywords": [
+                "database",
+                "dbal",
+                "query-builder",
+                "sql",
+                "yii"
+            ],
+            "support": {
+                "chat": "https://t.me/yii3en",
+                "forum": "https://www.yiiframework.com/forum/",
+                "irc": "ircs://irc.libera.chat:6697/yii",
+                "issues": "https://github.com/yiisoft/db/issues/issues?state=open",
+                "source": "https://github.com/yiisoft/db",
+                "wiki": "https://www.yiiframework.com/wiki/"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sponsors/yiisoft",
+                    "type": "github"
+                },
+                {
+                    "url": "https://opencollective.com/yiisoft",
+                    "type": "opencollective"
+                }
+            ],
+            "time": "2026-10-20T07:44:20+00:00",
+            "published-time": "2026-10-20T07:46:45+00:00"
+        },
+        {
+            "name": "yiisoft/db-pgsql",
+            "version": "2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/yiisoft/db-pgsql.git",
+                "reference": "c94aeb1bacb4c6345156da10a2bfa365c4b02b8a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/yiisoft/db-pgsql/zipball/c94aeb1bacb4c6345156da10a2bfa365c4b02b8a",
+                "reference": "c94aeb1bacb4c6345156da10a2bfa365c4b02b8a",
+                "shasum": ""
+            },
+            "require": {
+                "ext-pdo": "*",
+                "ext-pdo_pgsql": "*",
+                "php": "8.1 - 8.5",
+                "yiisoft/db": "^2.0.1"
+            },
+            "provide": {
+                "yiisoft/db-implementation": "1.0.0"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "^1.8.3",
+                "friendsofphp/php-cs-fixer": "^3.89.1",
+                "phpunit/phpunit": "^10.5.45",
+                "psr/log": "^3.0",
+                "rector/rector": "^2.0.10",
+                "shipmonk/composer-dependency-analyser": "^1.8",
+                "spatie/phpunit-watcher": "^1.24",
+                "vlucas/phpdotenv": "^5.6.1",
+                "yiisoft/psr-dummy-provider": "^1.0",
+                "yiisoft/test-support": "^3.0",
+                "yiisoft/var-dumper": "^1.7"
+            },
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": true,
+                    "target-directory": "tools"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Yiisoft\\Db\\Pgsql\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "description": "PostgreSQL driver for Yii Database",
+            "homepage": "https://www.yiiframework.com/",
+            "keywords": [
+                "database",
+                "dbal",
+                "pgsql",
+                "query-builder",
+                "sql",
+                "yii"
+            ],
+            "support": {
+                "chat": "https://t.me/yii3en",
+                "forum": "https://www.yiiframework.com/forum/",
+                "irc": "ircs://irc.libera.chat:6697/yii",
+                "issues": "https://github.com/yiisoft/db-pgsql/issues?state=open",
+                "source": "https://github.com/yiisoft/db-pgsql",
+                "wiki": "https://www.yiiframework.com/wiki/"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sponsors/yiisoft",
+                    "type": "github"
+                },
+                {
+                    "url": "https://opencollective.com/yiisoft",
+                    "type": "opencollective"
+                }
+            ],
+            "time": "2026-12-21T12:27:41+00:00",
+            "published-time": "2026-12-21T12:29:03+00:00"
+        },
+        {
             "name": "yiisoft/definitions",
             "version": "3.4.2",
             "source": {
@@ -2383,6 +2644,78 @@
                 }
             ],
             "time": "2026-11-21T14:53:57+00:00"
+        },
+        {
+            "name": "yiisoft/factory",
+            "version": "1.3.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/yiisoft/factory.git",
+                "reference": "6193360ba853b9d81c671e247e45f9e28697637c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/yiisoft/factory/zipball/6193360ba853b9d81c671e247e45f9e28697637c",
+                "reference": "6193360ba853b9d81c671e247e45f9e28697637c",
+                "shasum": ""
+            },
+            "require": {
+                "php": "8.0 - 8.6",
+                "psr/container": "^1.0 || ^2.0",
+                "yiisoft/definitions": "^1.0 || ^2.0 || ^3.0.1"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "^1.8.3",
+                "friendsofphp/php-cs-fixer": "^3.66",
+                "phpstan/phpstan": "^2.3",
+                "phpunit/phpunit": "^9.6.22",
+                "rector/rector": "^2.0.10",
+                "shipmonk/composer-dependency-analyser": "^1.8",
+                "spatie/phpunit-watcher": "^1.23.6",
+                "yiisoft/test-support": "^3.0.2"
+            },
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": true,
+                    "target-directory": "tools"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Yiisoft\\Factory\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "description": "Yii Factory",
+            "homepage": "https://www.yiiframework.com/",
+            "keywords": [
+                "factory"
+            ],
+            "support": {
+                "chat": "https://t.me/yii3en",
+                "forum": "https://www.yiiframework.com/forum/",
+                "irc": "ircs://irc.libera.chat:6697/yii",
+                "issues": "https://github.com/yiisoft/factory/issues?state=open",
+                "source": "https://github.com/yiisoft/factory",
+                "wiki": "https://www.yiiframework.com/wiki/"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sponsors/yiisoft",
+                    "type": "github"
+                },
+                {
+                    "url": "https://opencollective.com/yiisoft",
+                    "type": "opencollective"
+                }
+            ],
+            "time": "2026-11-12T07:12:56+00:00",
+            "published-time": "2026-11-12T07:13:17+00:00"
         },
         {
             "name": "yiisoft/files",
@@ -4275,6 +4608,87 @@
                 }
             ],
             "time": "2026-03-18T10:35:05+00:00"
+        },
+        {
+            "name": "yiisoft/widget",
+            "version": "2.2.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/yiisoft/widget.git",
+                "reference": "5cb6d9df2ffe4e851b88ecb4f7c2b4393e2acf58"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/yiisoft/widget/zipball/5cb6d9df2ffe4e851b88ecb4f7c2b4393e2acf58",
+                "reference": "5cb6d9df2ffe4e851b88ecb4f7c2b4393e2acf58",
+                "shasum": ""
+            },
+            "require": {
+                "php": "8.0 - 8.6",
+                "psr/container": "^1.0 || ^2.0",
+                "yiisoft/definitions": "^3.1",
+                "yiisoft/factory": "^1.2",
+                "yiisoft/friendly-exception": "^1.0",
+                "yiisoft/html": "^2.0 || ^3.0 || ^4.0"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.26.6 || ^0.27.10 || ^0.29.8 || ^0.35.8",
+                "phpstan/phpstan": "^2.4",
+                "phpunit/phpunit": "^9.6.22",
+                "rector/rector": "^2.2.14",
+                "shipmonk/composer-dependency-analyser": "^1.8",
+                "spatie/phpunit-watcher": "^1.23.6",
+                "yiisoft/code-style": "^1.1",
+                "yiisoft/test-support": "^3.0.2"
+            },
+            "type": "library",
+            "extra": {
+                "config-plugin": {
+                    "params": "params.php",
+                    "widgets": [],
+                    "bootstrap": "bootstrap.php",
+                    "widgets-themes": []
+                },
+                "config-plugin-options": {
+                    "source-directory": "config"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Yiisoft\\Widget\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "description": "Widget",
+            "homepage": "https://www.yiiframework.com/",
+            "keywords": [
+                "widgets",
+                "yii"
+            ],
+            "support": {
+                "chat": "https://t.me/yii3en",
+                "forum": "https://www.yiiframework.com/forum/",
+                "irc": "ircs://irc.libera.chat:6697/yii",
+                "issues": "https://github.com/yiisoft/widget/issues?state=open",
+                "source": "https://github.com/yiisoft/widget",
+                "wiki": "https://www.yiiframework.com/wiki/"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sponsors/yiisoft",
+                    "type": "github"
+                },
+                {
+                    "url": "https://opencollective.com/yiisoft",
+                    "type": "opencollective"
+                }
+            ],
+            "time": "2026-12-15T12:49:53+00:00",
+            "published-time": "2026-12-15T12:50:21+00:00"
         },
         {
             "name": "yiisoft/yii-console",
@@ -12273,5 +12687,5 @@
         "ext-filter": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }

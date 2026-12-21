@@ -1,6 +1,6 @@
 tasks = {
   "provenance" = {
-    script = "bash .config/lima/guest-task.sh provenance"
+    script = "bash tools/release/run.sh provenance"
     options = {
       cache = false
     }

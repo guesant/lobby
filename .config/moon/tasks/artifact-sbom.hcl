@@ -1,6 +1,6 @@
 tasks = {
   "artifact-sbom" = {
-    script = "bash .config/lima/guest-task.sh artifact-sbom"
+    script = "bash tools/release/run.sh artifact-sbom"
     options = {
       cache = false
     }

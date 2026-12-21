@@ -1,9 +1,17 @@
 name: Feature request
+
 description: Suggest a change to the site or its infrastructure.
+
 body:
+
   - type: textarea
+
     id: proposal
+
     attributes:
+
       label: Problem and proposed change
+
     validations:
+
       required: true

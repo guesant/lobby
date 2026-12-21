@@ -1,6 +1,6 @@
 tasks = {
   "build" = {
-    script = "bash .config/lima/guest-task.sh build"
+    script = "bash .config/tasks/yii.sh build"
     options = {
       cache = false
     }

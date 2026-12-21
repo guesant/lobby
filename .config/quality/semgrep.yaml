@@ -1,23 +1,38 @@
 rules:
+
   - id: shell-download-piped-to-interpreter
+
     languages:
       - generic
+
     severity: ERROR
+
     message: Verify the downloaded file before passing it to a shell.
+
     paths:
+
       include:
         - "**/*.sh"
+
     pattern-regex: '(?m)^[ \t]*(?:curl|wget)[ \t][^\n|]*\|[ \t]*(?:sudo[ \t]+)?(?:bash|sh)\b'
+
   - id: php-no-dynamic-eval
+
     languages:
       - php
+
     severity: ERROR
+
     message: Avoid evaluating PHP code at runtime.
+
     paths:
+
       include:
         - "src/**/*.php"
+
       exclude:
         - "src/vendor/**"
         - "src/tests/Support/_generated/**"
         - "src/tests/_output/**"
+
     pattern: eval($CODE)

@@ -36,6 +36,7 @@
         "php": "8.2 - 8.5",
         "ext-filter": "*",
         "httpsoft/http-message": "^1.1.6",
+        "npm-asset/bootstrap": "^5.3",
         "psr/container": "^2.0.2",
         "psr/http-factory": "^1.1",
         "psr/http-message": "^2.0",
@@ -44,8 +45,11 @@
         "symfony/console": "^7.4.7 || ^8.0.7",
         "yiisoft/aliases": "^3.1.1",
         "yiisoft/assets": "^5.1.2",
+        "yiisoft/bootstrap5": "^1.2",
         "yiisoft/config": "^1.6.2",
         "yiisoft/csrf": "^2.2.3",
+        "yiisoft/db": "^2.1",
+        "yiisoft/db-pgsql": "^2.1",
         "yiisoft/definitions": "^3.4.1",
         "yiisoft/di": "^1.4.1",
         "yiisoft/error-handler": "^4.3.2",
@@ -99,5 +103,12 @@
             "codeception/c3": true,
             "composer/installers": true
         }
-    }
+    },
+    "repositories": [
+        {
+            "name": "asset-packagist",
+            "type": "composer",
+            "url": "https://asset-packagist.org"
+        }
+    ]
 }

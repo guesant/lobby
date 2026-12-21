@@ -1,5 +1,9 @@
 blank_issues_enabled: true
+
 contact_links:
+
   - name: Report a security vulnerability
+
     url: https://github.com/guesant/lobby/security/advisories/new
+
     about: Report suspected vulnerabilities privately.

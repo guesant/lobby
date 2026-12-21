@@ -7,9 +7,9 @@ return [
     '@src' => '@root/src',
     '@assets' => '@root/public/assets',
     '@assetsUrl' => '@baseUrl/assets',
-    '@assetsSource' => '@root/assets',
     '@baseUrl' => '/',
     '@public' => '@root/public',
     '@runtime' => '@root/runtime',
     '@vendor' => '@root/vendor',
+    '@npm' => '@vendor/npm-asset',
 ];

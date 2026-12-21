@@ -14,13 +14,13 @@ $this->setTitle($applicationParams->name);
 ?>
 
 <div class="text-center">
-    <h1>Hello!</h1>
+    <h1 class="display-4 fw-semibold">Hello!</h1>
 
-    <p>Let's start something great with <strong>Yii3</strong>!</p>
+    <p class="lead text-body-secondary">Let's start something great with <strong>Yii3</strong>!</p>
 
-    <p>
-        <a href="https://yiisoft.github.io/docs/" target="_blank" rel="noopener">
-            <i>Don't forget to check the guide.</i>
+    <p class="mb-0">
+        <a class="btn btn-primary" href="https://yiisoft.github.io/docs/" target="_blank" rel="noopener">
+            Don't forget to check the guide.
         </a>
     </p>
 </div>

@@ -1,6 +1,7 @@
 tasks = {
   "package" = {
-    script = "bash .config/lima/guest-task.sh package"
+    script = "true"
+    deps   = ["unified:build"]
     options = {
       cache = false
     }

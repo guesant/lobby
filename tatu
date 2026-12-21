@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Gabriel R. Antunes
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -euo pipefail
+
+show_help() {
+
+  printf '%s\n' 'Usage: tatu {vm|tasks} [COMMAND] [ARGS...]' \
+    '  vm     Manage the Lima VM.' \
+    '  tasks  Run project tasks.'
+
+}
+
+in_guest() {
+
+  [[ -e /run/lima-boot-done || -S /run/lima-guestagent.sock ]]
+
+}
+
+run_task_command() {
+
+  if [[ ${GITHUB_ACTIONS:-} == true ]] || in_guest; then
+
+    exec "$@"
+
+  fi
+
+  exec bash .config/lima/host.sh exec -- "$@"
+
+}
+
+run_vm() {
+
+  shift
+
+  exec bash .config/lima/host.sh "$@"
+
+}
+
+show_tasks_help() {
+
+  printf '%s\n' 'Usage: tatu tasks TASK [ARGS...]' \
+    'Use tatu tasks moon tasks to list Moon tasks.' \
+    'Use clean to remove generated files and caches.' \
+    'Use code {check|fix}, code {format|lint} {check|fix}, license {check|apply}, or security check.' \
+    'Use activate SHELL, exec COMMAND, or moon [ARGS...] for development commands.'
+
+}
+
+clean_project() {
+
+  if (($# != 1)); then
+
+    printf '%s\n' 'Usage: tatu tasks clean' >&2
+
+    return 2
+
+  fi
+
+  run_task_command bash .config/tasks/guest-clean.sh
+
+}
+
+run_moon() {
+
+  shift
+
+  run_task_command bash .config/tasks/moon.sh "$@"
+
+}
+
+run_command() {
+
+  if [[ $# != 2 || -z ${2:-} ]]; then
+
+    printf '%s\n' 'Usage: tatu tasks exec COMMAND' >&2
+
+    return 2
+
+  fi
+
+  run_task_command /bin/bash -c "$2"
+
+}
+
+activate_shell() {
+
+  if [[ $# != 2 ]]; then
+
+    printf '%s\n' 'Usage: tatu tasks activate {bash|fish|zsh}' >&2
+
+    return 2
+
+  fi
+
+  exec bash .config/shell/activate.sh "$2"
+
+}
+
+run_task() {
+
+  local task=$1
+
+  shift
+
+  run_task_command bash .config/tasks/moon.sh run "$task" -- "$@"
+
+}
+
+run_task_group() {
+
+  local task=$1
+
+  shift
+
+  if [[ $task == code && (${1:-} == format || ${1:-} == lint) ]]; then
+
+    task=$1
+
+    shift
+
+  fi
+
+  if (($# == 0)); then
+
+    show_tasks_help >&2
+
+    return 2
+
+  fi
+
+  task+="-$1"
+
+  shift
+
+  run_task "$task" "$@"
+
+}
+
+run_tasks() {
+
+  shift
+
+  case ${1:-help} in
+
+    help) show_tasks_help ;;
+
+    -h) show_tasks_help ;;
+
+    --help) show_tasks_help ;;
+
+    activate) activate_shell "$@" ;;
+
+    clean) clean_project "$@" ;;
+
+    exec) run_command "$@" ;;
+
+    moon) run_moon "$@" ;;
+
+    code) run_task_group "$@" ;;
+
+    license) run_task_group "$@" ;;
+
+    security) run_task_group "$@" ;;
+
+    *) run_task "$@" ;;
+
+  esac
+
+}
+
+invalid_group() {
+
+  printf 'Unknown group: %s\n' "$1" >&2
+
+  show_help >&2
+
+  return 2
+
+}
+
+script=${BASH_SOURCE[0]}
+
+directory=$(dirname -- "$script")
+
+if [[ -L $script ]]; then
+
+  target=$(readlink "$script")
+
+  if [[ $target != /* ]]; then
+
+    target="$directory/$target"
+
+  fi
+
+  directory=$(dirname -- "$target")
+
+fi
+
+cd -- "$directory"
+
+case ${1:---help} in
+
+  -h) show_help ;;
+
+  --help) show_help ;;
+
+  vm) run_vm "$@" ;;
+
+  tasks) run_tasks "$@" ;;
+
+  *) invalid_group "$1" ;;
+
+esac

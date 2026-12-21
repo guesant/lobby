@@ -1,5 +1,12 @@
 #!/bin/sh
+
 set -eu
-sudo -n docker info >/dev/null
-docker compose version
+
+# shellcheck source=.config/lima/toolchain.env
+. /usr/local/share/unified/toolchain.env
+
+sudo -n "$CONTAINER_RUNTIME" info >/dev/null
+
+"$CONTAINER_RUNTIME" compose version
+
 mise --version

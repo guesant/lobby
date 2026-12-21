@@ -1,39 +1,109 @@
 services:
+
   app:
+
     image: ${IMAGE}:${IMAGE_TAG}
+
     networks:
       - caddy_public
+      - database
+
+    environment:
+
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+
+    secrets:
+      - postgres_password
+
     volumes:
       - runtime:/app/runtime
       - caddy_data:/data
       - caddy_config:/config
+
     env_file:
-      - path: ./prod/.env
-      - path: ./prod/override.env
-        required: false
+      - ./prod/.env
+      - "${PROD_OVERRIDE_ENV_FILE:-/dev/null}"
+
     deploy:
+
       replicas: 2
+
       update_config:
+
         delay: 10s
+
         parallelism: 1
+
         order: start-first
+
         failure_action: rollback
+
         monitor: 10s
+
       rollback_config:
+
         parallelism: 0
+
         order: stop-first
+
       restart_policy:
+
         condition: on-failure
+
         delay: 5s
+
         max_attempts: 3
+
         window: 120s
+
       labels:
+
         caddy: ${PROD_HOST:-app.example.com}
+
         caddy.reverse_proxy: "{{upstreams 80}}"
 
+  db:
+
+    environment:
+
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+
+    secrets:
+      - postgres_password
+
+    networks:
+      - database
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    deploy:
+
+      placement:
+
+        constraints:
+          - node.labels.lobby_postgres == true
+
 volumes:
+
+  postgres_data:
+
   runtime:
 
 networks:
+
   caddy_public:
+
     external: true
+
+  database:
+
+    internal: true
+
+secrets:
+
+  postgres_password:
+
+    external: true
+
+    name: lobby_postgres_password

@@ -1,10 +1,19 @@
 name: Bug report
+
 description: Report a problem with the site or its infrastructure.
+
 body:
+
   - type: textarea
+
     id: problem
+
     attributes:
+
       label: Problem and steps to reproduce
+
       description: Include the expected behavior and relevant environment details.
+
     validations:
+
       required: true

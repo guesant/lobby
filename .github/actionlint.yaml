@@ -6,6 +6,7 @@ config-variables:
   - RENOVATE_BOT_LOGIN
 
 self-hosted-runner:
+
   # GitHub-hosted labels awaiting inclusion in the pinned actionlint release.
   labels:
     - ubuntu-26.04

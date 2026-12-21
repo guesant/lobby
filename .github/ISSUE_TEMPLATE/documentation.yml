@@ -1,9 +1,17 @@
 name: Documentation correction
+
 description: Report an error in the repository instructions.
+
 body:
+
   - type: textarea
+
     id: correction
+
     attributes:
+
       label: Location and suggested correction
+
     validations:
+
       required: true

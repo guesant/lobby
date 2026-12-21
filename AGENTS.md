@@ -10,8 +10,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 On the host, run only these commands:
 
 ```bash
-./host.sh
-./tasks.sh
+./tatu
+tatu
 gh
 git status
 git diff
@@ -33,35 +33,38 @@ git -c core.hooksPath=/dev/null
 
 ## Run work inside Lima
 
+On the host, `tatu vm` and `tatu tasks` require `limactl` on PATH. The VM commands run in Bash.
+Project tasks live in `.config/moon/tasks/` and run with Moon installed through Mise inside the VM or on CI runners.
+
 Run all other commands inside the Lima VM to isolate supply-chain code and keep host tooling and dependencies out of project execution. Use this for a single guest command:
 
 ```bash
-./tasks.sh exec 'COMMAND'
+./tatu tasks exec 'COMMAND'
 ```
 
 Use this for an interactive guest shell:
 
 ```bash
-./host.sh shell
+./tatu vm shell
 ```
 
 Run the infrastructure checks and use the corresponding `:fix` tasks for automatic fixes.
 
 ```bash
-./tasks.sh check
-./tasks.sh code:check
-./tasks.sh format:check
-./tasks.sh lint:check
-./tasks.sh verify
-./tasks.sh license:check
+./tatu tasks check
+./tatu tasks code check
+./tatu tasks code format check
+./tatu tasks code lint check
+./tatu tasks verify
+./tatu tasks license check
 ```
 
 GitHub Actions runs the shared tasks directly on ephemeral runners. PHP and
-Composer run in the same digest-pinned Docker image locally and in CI. Manage the
+Composer run in the same digest-pinned container image locally and in CI. Manage the
 other tools through `.config/mise/config.toml` and `.config/mise/mise.lock`.
 
 The Lima instance mounts only this checkout from the host. Keep credentials and
-unrelated files outside it. Use Docker inside the guest with elevated permissions.
+unrelated files outside it. Use the container runtime inside the guest with elevated permissions.
 
 If Lima or the task runner is unavailable, report the blocker. Do not install missing prerequisites or fall back to host execution.
 

@@ -1,19 +1,52 @@
 services:
+
   app:
+
+    depends_on:
+
+      db:
+
+        condition: service_healthy
+
+    environment:
+
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:-lobby-test}
+
     build:
-      dockerfile: docker/Dockerfile
+
+      dockerfile: container/Containerfile
+
       context: ..
+
       target: dev
+
       args:
+
         USER_ID: ${UID}
+
         GROUP_ID: ${GID}
+
     env_file:
+
       - path: ./test/.env
+
       - path: ./test/override.env
+
         required: false
+
     volumes:
       - ../:/app
       - ../runtime:/app/runtime
       - caddy_data:/data
       - caddy_config:/config
+
     tty: true
+
+  db:
+
+    environment:
+
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:-lobby-test}
+
+    tmpfs:
+      - /var/lib/postgresql/data

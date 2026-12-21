@@ -1,19 +1,29 @@
 name: Delivery - Release
 
 on:
+
   workflow_dispatch:
 
 permissions: {}
 
 concurrency:
+
   group: release-${{ github.ref }}
+
   cancel-in-progress: true
 
 jobs:
+
   release:
+
     name: Release placeholder
+
     permissions:
+
       contents: read
+
     uses: $/.github/workflows/package.yml
+
     with:
+
       task: release

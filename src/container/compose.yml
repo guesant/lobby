@@ -1,0 +1,42 @@
+x-postgres-environment: &postgres_environment
+
+  POSTGRES_DB: lobby
+
+  POSTGRES_USER: lobby
+
+services:
+
+  app:
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    environment:
+
+      <<: *postgres_environment
+
+      DB_HOST: db
+
+  db:
+
+    image: postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+
+    environment: *postgres_environment
+
+    healthcheck:
+
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+
+      interval: 5s
+
+      timeout: 3s
+
+      retries: 10
+
+volumes:
+
+  caddy_data:
+
+  caddy_config:

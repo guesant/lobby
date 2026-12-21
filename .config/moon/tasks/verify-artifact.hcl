@@ -1,6 +1,6 @@
 tasks = {
   "verify-artifact" = {
-    script = "bash .config/lima/guest-task.sh verify-artifact"
+    script = "bash tools/release/run.sh verify-artifact"
     options = {
       cache = false
     }

@@ -4,7 +4,9 @@
 name: Integration - Label Pull Requests
 
 on:
+
   pull_request_target:
+
     types:
       - opened
       - synchronize
@@ -12,18 +14,29 @@ on:
       - ready_for_review
 
 concurrency:
+
   group: label-pr-${{ github.event.pull_request.number }}
 
 permissions: {}
 
 jobs:
+
   label:
+
     name: Apply pull request labels
+
     runs-on: ubuntu-26.04
+
     permissions:
+
       contents: read
+
       pull-requests: write # Apply and sync pull request labels.
+
     steps:
+
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+
         with:
+
           sync-labels: true

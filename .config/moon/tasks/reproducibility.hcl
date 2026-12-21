@@ -1,6 +1,6 @@
 tasks = {
   "reproducibility" = {
-    script = "bash .config/lima/guest-task.sh reproducibility"
+    script = "bash tools/release/run.sh reproducibility"
     options = {
       cache = false
     }

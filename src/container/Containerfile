@@ -17,7 +17,8 @@ RUN install-php-extensions \
     xml \
     xmlwriter \
     simplexml \
-    pdo
+    pdo \
+    pdo_pgsql
 
 ENV LC_ALL=C.UTF-8
 
@@ -45,8 +46,9 @@ RUN \
 	# Give write access to /data/caddy and /config/caddy \
 	chown -R ${USER_NAME}:${GROUP_NAME} /data/caddy && chown -R ${USER_NAME}:${GROUP_NAME} /config/caddy
 USER ${USER_NAME}
+ENV APP_ENV=dev APP_DEBUG=true
 
-COPY docker/dev/Caddyfile /etc/frankenphp/Caddyfile
+COPY container/dev/Caddyfile /etc/frankenphp/Caddyfile
 
 #
 # Production
@@ -61,7 +63,7 @@ RUN --mount=type=cache,target=/tmp/cache \
 
 FROM base AS prod
 ENV APP_ENV=prod
-COPY docker/Caddyfile /etc/frankenphp/Caddyfile
+COPY container/Caddyfile /etc/frankenphp/Caddyfile
 COPY --from=prod-builder --chown=www-data:www-data /app /app
 # hadolint ignore=DL3066
 USER www-data

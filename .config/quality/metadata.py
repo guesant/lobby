@@ -113,7 +113,7 @@ def main():
         if mode == "fix" and formatted != text:
             path.write_text(formatted, encoding="utf-8")
         elif mode == "check" and formatted != text:
-            print(f"{name}: run ./tasks.sh format:fix")
+            print(f"{name}: run ./tatu tasks code format fix")
             failed = True
     if mode == "lint":
         failed = check_metadata() or failed
