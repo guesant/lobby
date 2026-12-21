@@ -20,7 +20,7 @@ lint_workflows() (
   # actionlint 1.7.12 only parses the legacy spelling of same-repository calls.
   for workflow in .github/workflows/*.y*ml; do
 
-    sed -E 's@^([[:space:]]*uses: )\$/([.]github/workflows/[a-zA-Z0-9_.-]+[.]ya?ml)$@\1./\2@' \
+    sed -E 's@^([[:space:]]*uses: )\$/([.]github/(workflows/[a-zA-Z0-9_.-]+[.]ya?ml|actions/[a-zA-Z0-9_.-]+))$@\1./\2@' \
       "$workflow" >"$directory/${workflow##*/}" || return
 
   done
@@ -34,10 +34,10 @@ validate_renovate() {
   sudo -n "$CONTAINER_RUNTIME" run \
     --rm \
     --network=none \
-    --mount "type=bind,src=$PWD/.github/renovate.yaml,dst=/tmp/renovate.yaml,readonly" \
+    --mount "type=bind,src=$PWD/.github/renovate.json,dst=/tmp/renovate.json,readonly" \
     --entrypoint renovate-config-validator \
     ghcr.io/renovatebot/renovate:45.38.0@sha256:a1ea1f30a26c3d3ae6fdfcaa1698d715a7c6edb11a20da25f72b29ad39475979 \
-    --strict /tmp/renovate.yaml
+    --strict /tmp/renovate.json
 
 }
 

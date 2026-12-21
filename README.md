@@ -99,4 +99,8 @@ absoluto para `tatu`.
 
 ## Atualizações de dependências
 
-O workflow do Renovate usa o arquivo [de configuração](.github/renovate.yaml).
+O workflow do Renovate usa o arquivo [de configuração](.github/renovate.json).
+
+O Renovate verifica os resultados do CI nas execuções seguintes à abertura do
+PR e faz o merge automático de atualizações menores e de correção quando a
+branch está atualizada e os checks passam.

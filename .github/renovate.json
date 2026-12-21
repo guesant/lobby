@@ -1,0 +1,186 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "automerge": false,
+  "minimumReleaseAge": "7 days",
+  "platformAutomerge": false,
+  "rebaseWhen": "behind-base-branch",
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "matchDatasources": ["deb"],
+      "minimumReleaseAge": null
+    },
+    {
+      "matchDatasources": ["custom.debian-cloud-image"],
+      "automerge": false
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
+      "groupName": "Renovate runtime and validator",
+      "minimumGroupSize": 2
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": [".config/quality/semgrep/pyproject.toml"],
+      "postUpgradeTasks": {
+        "commands": ["uv lock --no-build --project .config/quality/semgrep"],
+        "fileFilters": [".config/quality/semgrep/uv.lock"],
+        "executionMode": "branch",
+        "installTools": {
+          "python": {},
+          "uv": {}
+        }
+      },
+      "constraints": {
+        "python": ">=3.13,<3.14",
+        "uv": "0.13.15"
+      }
+    },
+    {
+      "matchDatasources": ["deb"],
+      "matchFileNames": [".config/lima/provision/container-runtime.sh"],
+      "registryUrls": [
+        "https://deb.debian.org/debian?suite=trixie&components=main&binaryArch=amd64",
+        "https://deb.debian.org/debian?suite=trixie-updates&components=main&binaryArch=amd64",
+        "https://deb.debian.org/debian-security?suite=trixie-security&components=main&binaryArch=amd64"
+      ],
+      "groupName": "Debian guest APT packages"
+    },
+    {
+      "matchManagers": ["mise", "custom.regex"],
+      "matchPackageNames": ["uv", "astral-sh/uv"],
+      "groupName": "UV toolchain",
+      "minimumGroupSize": 2
+    }
+  ],
+  "composer": {
+    "constraints": {
+      "php": "8.4"
+    },
+    "lockFileMaintenance": {
+      "enabled": true
+    }
+  },
+  "mise": {
+    "lockFileMaintenance": {
+      "enabled": true
+    }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.config\\/lima\\/toolchain\\.env$/"],
+      "matchStrings": [
+        "(?<tool>LIMA|MISE)_REPOSITORY=(?<packageName>[^\\s]+)\\r?\\n[A-Z]+_VERSION=(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\r?\\n[A-Z]+_SHA256=(?<currentDigest>[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "custom.{{{tool}}}",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Debian generic amd64 cloud image and SHA-512",
+      "managerFilePatterns": ["/^\\.config\\/lima\\/debian\\.yaml$/"],
+      "matchStrings": [
+        "https://cloud\\.debian\\.org/images/cloud/trixie/(?<currentValue>\\d{8}-\\d+)/debian-13-generic-amd64-\\d{8}-\\d+\\.qcow2\\r?\\n(?:[ \\t]*\\r?\\n)*    arch: x86_64\\r?\\n(?:[ \\t]*\\r?\\n)*    digest: \\\"sha512:(?<currentDigest>[a-f0-9]{128})\\\""
+      ],
+      "autoReplaceStringTemplate": "https://cloud.debian.org/images/cloud/trixie/{{newValue}}/debian-13-generic-amd64-{{newValue}}.qcow2\n\n    arch: x86_64\n\n    digest: \"sha512:{{newDigest}}\"",
+      "depNameTemplate": "debian-13-generic-amd64",
+      "datasourceTemplate": "custom.debian-cloud-image",
+      "versioningTemplate": "regex:^(?<major>\\d{8})-(?<minor>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Yii PHP toolchain image",
+      "managerFilePatterns": ["/^\\.config\\/container\\/php\\.sh$/"],
+      "matchStrings": [
+        "(?<depName>yiisoftware\\/yii-php):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Renovate runtime and validator image",
+      "managerFilePatterns": ["/^\\.config\\/github\\/workflow-lint\\.sh$/"],
+      "matchStrings": [
+        "(?<depName>ghcr\\.io/renovatebot/renovate):(?<currentValue>\\d+\\.\\d+\\.\\d+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Semgrep UV dependency overrides",
+      "managerFilePatterns": ["/^\\.config\\/quality\\/semgrep\\/pyproject\\.toml$/"],
+      "matchStringsStrategy": "recursive",
+      "matchStrings": [
+        "override-dependencies\\s*=\\s*\\[[^\\]]+\\]",
+        "\\\"(?<depName>mcp|wcmatch)==(?<currentValue>[^\\\"\\s]+)\\\""
+      ],
+      "datasourceTemplate": "pypi",
+      "versioningTemplate": "pep440"
+    },
+    {
+      "customType": "regex",
+      "description": "Minimum versions of APT packages installed by the project",
+      "managerFilePatterns": [
+        "/^\\.config\\/lima\\/provision\\/container-runtime\\.sh$/"
+      ],
+      "matchStrings": [
+        "'''(?<depName>[a-z0-9][a-z0-9.+-]*) \\(>= (?<currentValue>[^\\s)]+)\\)'''"
+      ],
+      "datasourceTemplate": "deb",
+      "versioningTemplate": "deb"
+    },
+    {
+      "customType": "regex",
+      "description": "UV version used by Renovate's lockfile refresh",
+      "managerFilePatterns": ["/^\\.github\\/renovate\\.json$/"],
+      "matchStrings": [
+        "\"constraints\"\\s*:\\s*\\{\\s*\"python\"\\s*:\\s*\"[^\"]+\"\\s*,\\s*\"uv\"\\s*:\\s*\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
+      ],
+      "depNameTemplate": "uv",
+      "packageNameTemplate": "astral-sh/uv",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "customDatasources": {
+    "LIMA": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/lima-vm/lima/releases?per_page=100",
+      "format": "json",
+      "transformTemplates": [
+        "{\"releases\": [$[draft = false and prerelease = false and $contains(tag_name, /^v[0-9]+\\.[0-9]+\\.[0-9]+$/)].($archive := \"lima-\" & $substring(tag_name, 1) & \"-Linux-x86_64.tar.gz\"; $asset := assets[name = $archive and $type(digest) = \"string\" and $contains(digest, /^sha256:[a-f0-9]{64}$/)]; $count($asset) = 1 ? {\"version\": tag_name, \"digest\": $substring($asset.digest, 7), \"releaseTimestamp\": published_at} : undefined)]}"
+      ]
+    },
+    "MISE": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/jdx/mise/releases?per_page=100",
+      "format": "json",
+      "transformTemplates": [
+        "{\"releases\": [$[draft = false and prerelease = false and $contains(tag_name, /^v[0-9]+\\.[0-9]+\\.[0-9]+$/)].($archive := \"mise-\" & tag_name & \"-linux-x64.tar.gz\"; $asset := assets[name = $archive and $type(digest) = \"string\" and $contains(digest, /^sha256:[a-f0-9]{64}$/)]; $count($asset) = 1 ? {\"version\": tag_name, \"digest\": $substring($asset.digest, 7), \"releaseTimestamp\": published_at} : undefined)]}"
+      ]
+    },
+    "debian-cloud-image": {
+      "defaultRegistryUrlTemplate": "https://cloudfront.debian.net/cdimage/cloud/trixie/latest/debian-13-generic-amd64.json",
+      "format": "json",
+      "transformTemplates": [
+        "($alphabet := \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\"; $hex := \"0123456789abcdef\"; $image := items[metadata.labels.`upload.cloud.debian.org/image-format` = \"qcow2\" and data.ref = (\"trixie/\" & metadata.labels.`cloud.debian.org/version` & \"/debian-13-generic-amd64-\" & metadata.labels.`cloud.debian.org/version` & \".qcow2\")]; $sum := $substringAfter($image.metadata.annotations.`cloud.debian.org/digest`, \"sha512:\"); $values := $map($split($sum, \"\"), function($c) {$length($substringBefore($alphabet, $c))}); {\"releases\": [$count($image) = 1 and $contains($sum, /^[A-Za-z0-9+\\/]{86}={0,2}$/) ? {\"version\": $image.metadata.labels.`cloud.debian.org/version`, \"releaseTimestamp\": $replace($image.metadata.labels.`cloud.debian.org/version`, /^(\\d{4})(\\d{2})(\\d{2})-\\d+$/, \"$1-$2-$3T00:00:00Z\"), \"digest\": $join($map([0..63], function($i) {($offset := $floor($i * 4 / 3); $byte := $floor(($values[$offset] * 64 + $values[$offset + 1]) / $power(2, 4 - ($i % 3) * 2)) % 256; $substring($hex, $floor($byte / 16), 1) & $substring($hex, $byte % 16, 1))}))} : undefined]})"
+      ]
+    }
+  },
+  "pep621": {
+    "lockFileMaintenance": {
+      "enabled": true
+    }
+  }
+}
