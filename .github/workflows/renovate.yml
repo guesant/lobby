@@ -9,7 +9,6 @@ on:
   push:
 
     branches:
-
       - next
 
   workflow_dispatch:
