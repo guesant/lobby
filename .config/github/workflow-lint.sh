@@ -20,7 +20,7 @@ lint_workflows() (
   # actionlint 1.7.12 only parses the legacy spelling of same-repository calls.
   for workflow in .github/workflows/*.y*ml; do
 
-    sed -E 's@^([[:space:]]*uses: )\$/([.]github/(workflows/[a-zA-Z0-9_.-]+[.]ya?ml|actions/[a-zA-Z0-9_.-]+))$@\1./\2@' \
+    sed -E 's@^([[:space:]]*uses: )\$/([.]github/workflows/[a-zA-Z0-9_.-]+[.]ya?ml)$@\1./\2@' \
       "$workflow" >"$directory/${workflow##*/}" || return
 
   done
