@@ -165,10 +165,10 @@ backend = "npm:jscpd"
 specifiers = ["5.4.3"]
 
 [[tools."npm:knip"]]
-version = "6.44.2"
-aube = { path = "locks/npm-knip/6.44.2", digest = "sha256:2ed36166065a9f2510dbe0b018ae427608a477787083cc66ee33a5305d07fb9a" }
+version = "6.56.0"
+aube = { path = "locks/npm-knip/6.56.0", digest = "sha256:bcda5cf14df0d05a54c0e711ce48cb643935c105a8cc55a6200686453026dd67" }
 backend = "npm:knip"
-specifiers = ["6.44.2"]
+specifiers = ["6.56.0"]
 
 [[tools."npm:markdownlint-cli2"]]
 version = "0.24.2"
