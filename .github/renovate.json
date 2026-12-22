@@ -121,7 +121,9 @@
     {
       "customType": "regex",
       "description": "Semgrep UV dependency overrides",
-      "managerFilePatterns": ["/^\\.config\\/quality\\/semgrep\\/pyproject\\.toml$/"],
+      "managerFilePatterns": [
+        "/^\\.config\\/quality\\/semgrep\\/pyproject\\.toml$/"
+      ],
       "matchStringsStrategy": "recursive",
       "matchStrings": [
         "override-dependencies\\s*=\\s*\\[[^\\]]+\\]",
