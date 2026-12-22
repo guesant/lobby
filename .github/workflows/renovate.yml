@@ -64,13 +64,14 @@ jobs:
 
           token: ${{ secrets.RENOVATE_TOKEN }}
 
+          configurationFile: .github/renovate.json
+
           renovate-image: "ghcr.io/renovatebot/renovate:45.38.0@sha256:a1ea1f30a26c3d3ae6fdfcaa1698d715a7c6edb11a20da25f72b29ad39475979"
 
           docker-cmd-file: .config/github/renovate-entrypoint.sh
 
           docker-volumes: >-
             /tmp:/tmp;
-            ${{ github.workspace }}/.github/renovate.json:/unified-bootstrap/renovate.json:ro;
             ${{ github.workspace }}/.config/mise:/unified-bootstrap/mise:ro;
             ${{ github.workspace }}/.config/lima/toolchain.env:/unified-bootstrap/toolchain.env:ro;
             ${{ github.workspace }}/.config/lima/provision/mise.sh:/unified-bootstrap/install-mise.sh:ro
@@ -83,9 +84,6 @@ jobs:
 
           RENOVATE_AUTODISCOVER: "false"
 
-          RENOVATE_CONFIG_FILE: /unified-bootstrap/renovate.json
-
-          # YAML is loaded as self-hosted config through RENOVATE_CONFIG_FILE.
           RENOVATE_REQUIRE_CONFIG: ignored
 
           RENOVATE_ONBOARDING: "false"
