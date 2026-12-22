@@ -4,6 +4,6 @@ contact_links:
 
   - name: Report a security vulnerability
 
-    url: https://github.com/guesant/lobby/security/advisories/new
+    url: https://github.com/guesant/webpage/security/advisories/new
 
     about: Report suspected vulnerabilities privately.
