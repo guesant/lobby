@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Gabriel R. Antunes
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
-# Lobby
+# Webpage
 
 Aplicação Yii3 com Bootstrap 5 e PostgreSQL. O ambiente local roda em uma VM Lima.
 
@@ -49,8 +49,8 @@ em `.config/lima/toolchain.env`.
 ## Primeira vez
 
 ```bash
-git clone https://github.com/guesant/lobby.git
-cd lobby
+git clone https://github.com/guesant/webpage.git
+cd webpage
 ./tatu vm setup
 ```
 
