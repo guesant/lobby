@@ -6,6 +6,12 @@ on:
 
     - cron: "23 9 * * *"
 
+  push:
+
+    branches:
+
+      - next
+
   workflow_dispatch:
 
     inputs:
