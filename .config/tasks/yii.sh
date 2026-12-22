@@ -41,7 +41,7 @@ build() (
 
   run_composer check-platform-reqs --no-dev
 
-  APP_ENV=prod APP_DEBUG=false run_php_container php yii hello
+  APP_ENV=prod APP_DEBUG=false run_php_container php yii --version
 
   tar -czf "$stage/yii3.tar.gz" .
 
@@ -84,7 +84,7 @@ fi
 dev_compose() {
 
   sudo -n env UID="$(id -u)" GID="$(id -g)" \
-    DEV_HOST=127.0.0.1 DEV_PORT=8080 \
+    DEV_PORT=8080 \
     "$CONTAINER_RUNTIME" compose \
     --project-name unified-dev \
     -f container/compose.yml -f container/dev/compose.yml "$@"

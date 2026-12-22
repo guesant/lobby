@@ -43,10 +43,6 @@ def main() -> int:
             covered_files += 1
             continue
 
-        if path in {Path("src/public/favicon.ico"), Path("src/screenshot.png")}:
-            covered_files += 1
-            continue
-
         data = path.read_bytes()
         try:
             text = data.decode("utf-8")
