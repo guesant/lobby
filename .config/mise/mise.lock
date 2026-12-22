@@ -177,10 +177,10 @@ backend = "npm:markdownlint-cli2"
 specifiers = ["0.24.2"]
 
 [[tools."npm:prettier"]]
-version = "3.7.4"
-aube = { path = "locks/npm-prettier/3.7.4", digest = "sha256:4f27b80ab3b57f61692e5fd3404c591e83a1f79b0265d7a03371c8a119c7a6ba" }
+version = "3.10.3"
+aube = { path = "locks/npm-prettier/3.10.3", digest = "sha256:60536422fe59a2a25a90be783d6349c55d26a8f0d987d253e639e6470f3efe5a" }
 backend = "npm:prettier"
-specifiers = ["3.7.4"]
+specifiers = ["3.10.3"]
 
 [[tools."npm:stylelint"]]
 version = "16.26.1"
