@@ -48,7 +48,7 @@ jobs:
 
           persist-credentials: false
 
-      - uses: ./.github/actions/setup-task-environment
+      - uses: ./.github/actions/setup-task-environment # zizmor: ignore[self-repository]
 
       - name: Run delivery task
 

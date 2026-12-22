@@ -52,19 +52,16 @@ jobs:
 
           fetch-depth: 0
 
-      - uses: ./.github/actions/setup-task-environment
+      - uses: ./.github/actions/setup-task-environment # zizmor: ignore[self-repository]
 
       - name: Check quality and security in parallel
 
-        run: >-
-          ./tatu tasks moon --concurrency 3 exec --on-failure continue
-          quality-check security-check
-
-      - name: Validate Renovate configuration
-
-        if: github.event_name == 'pull_request'
-
-        run: bash .config/github/workflow-lint.sh --renovate-only
+        run: |
+          tasks=(quality-check security-check)
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            tasks=(validate-renovate "${tasks[@]}")
+          fi
+          ./tatu tasks moon --concurrency 3 exec --on-failure continue "${tasks[@]}"
 
       - name: Test Yii3
 

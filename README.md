@@ -99,4 +99,4 @@ absoluto para `tatu`.
 
 ## Atualizações de dependências
 
-O workflow do Renovate usa o arquivo [de configuração](.github/renovate.yaml).
+O workflow do Renovate usa o arquivo [de configuração](.github/renovate.json).

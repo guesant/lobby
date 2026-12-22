@@ -70,7 +70,7 @@ jobs:
 
           docker-volumes: >-
             /tmp:/tmp;
-            ${{ github.workspace }}/.github/renovate.yaml:/unified-bootstrap/renovate.yaml:ro;
+            ${{ github.workspace }}/.github/renovate.json:/unified-bootstrap/renovate.json:ro;
             ${{ github.workspace }}/.config/mise:/unified-bootstrap/mise:ro;
             ${{ github.workspace }}/.config/lima/toolchain.env:/unified-bootstrap/toolchain.env:ro;
             ${{ github.workspace }}/.config/lima/provision/mise.sh:/unified-bootstrap/install-mise.sh:ro
@@ -83,7 +83,7 @@ jobs:
 
           RENOVATE_AUTODISCOVER: "false"
 
-          RENOVATE_CONFIG_FILE: /unified-bootstrap/renovate.yaml
+          RENOVATE_CONFIG_FILE: /unified-bootstrap/renovate.json
 
           # YAML is loaded as self-hosted config through RENOVATE_CONFIG_FILE.
           RENOVATE_REQUIRE_CONFIG: ignored
