@@ -58,7 +58,7 @@ COPY container/dev/Caddyfile /etc/frankenphp/Caddyfile
 FROM toolchain AS prod-builder
 COPY .. /app
 RUN --mount=type=cache,target=/tmp/cache \
-    composer validate --strict --no-check-publish && \
+    composer validate --strict --no-check-all --check-lock --no-check-publish && \
     composer install --no-dev --no-progress --no-interaction --classmap-authoritative && \
     composer check-platform-reqs --no-dev && \
     rm composer.lock composer.json

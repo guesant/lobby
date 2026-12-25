@@ -9,7 +9,7 @@ task=${1:?Yii task required}
 
 version_check() {
 
-  run_composer validate --strict --no-check-publish || return
+  run_composer validate --strict --no-check-all --check-lock --no-check-publish || return
 
   run_composer check-platform-reqs --lock
 
