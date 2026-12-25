@@ -87,7 +87,6 @@ class PhpVersionTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "shared base"):
             check(self.root)
 
-
     def change_image_version(self):
         version = check(self.root)
         path = self.root / "src/container/Containerfile"
