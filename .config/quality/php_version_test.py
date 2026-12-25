@@ -2,11 +2,13 @@
 
 import json
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from php_version import check
+from php_version import check, sync
 
 
 class PhpVersionTest(unittest.TestCase):
@@ -84,6 +86,62 @@ class PhpVersionTest(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "shared base"):
             check(self.root)
+
+
+    def change_image_version(self):
+        version = check(self.root)
+        path = self.root / "src/container/Containerfile"
+        replacement = "99.0.0"
+        path.write_text(
+            path.read_text().replace(f"1-php{version}-", f"1-php{replacement}-")
+        )
+        return replacement
+
+    def test_sync_updates_manifest_and_lock(self):
+        version = self.change_image_version()
+
+        def run(command, **kwargs):
+            if command[:2] == ["composer", "update"]:
+                self.change_json(
+                    "src/composer.lock",
+                    lambda data: data["platform"].update(php=version),
+                )
+
+        with (
+            patch("php_version.subprocess.run", side_effect=run) as execute,
+            patch("php_version.subprocess.check_output", return_value=version),
+        ):
+            self.assertEqual(sync(self.root), version)
+        execute.assert_any_call(["install-tool", "php", version], check=True)
+        self.assertEqual(check(self.root), version)
+
+    def test_sync_rolls_back_on_composer_failure(self):
+        version = self.change_image_version()
+        manifest = self.root / "src/composer.json"
+        lock = self.root / "src/composer.lock"
+        before = (manifest.read_bytes(), lock.read_bytes())
+
+        def run(command, **kwargs):
+            if command[:2] == ["composer", "update"]:
+                lock.write_text("invalid")
+                raise subprocess.CalledProcessError(2, command)
+
+        with (
+            patch("php_version.subprocess.run", side_effect=run),
+            patch("php_version.subprocess.check_output", return_value=version),
+            self.assertRaises(subprocess.CalledProcessError),
+        ):
+            sync(self.root)
+        self.assertEqual((manifest.read_bytes(), lock.read_bytes()), before)
+
+    def test_sync_rejects_wrong_runtime(self):
+        self.change_image_version()
+        with (
+            patch("php_version.subprocess.run"),
+            patch("php_version.subprocess.check_output", return_value="0.0.0"),
+            self.assertRaisesRegex(ValueError, "runtime does not match"),
+        ):
+            sync(self.root)
 
 
 if __name__ == "__main__":
