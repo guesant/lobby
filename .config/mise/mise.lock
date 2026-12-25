@@ -174,10 +174,10 @@ backend = "npm:knip"
 specifiers = ["6.56.2"]
 
 [[tools."npm:markdownlint-cli2"]]
-version = "0.24.2"
-aube = { path = "locks/npm-markdownlint-cli2/0.24.2", digest = "sha256:c20e27dd74bda01d5ebc133f90fe6848197d4a2587d83f9eeea5c0f7a1916a93" }
+version = "0.25.0"
+aube = { path = "locks/npm-markdownlint-cli2/0.25.0", digest = "sha256:190148a2d83bce0a37503a44e4b20065e36988d45cebd10369d40474d9addb33" }
 backend = "npm:markdownlint-cli2"
-specifiers = ["0.24.2"]
+specifiers = ["0.25.0"]
 
 [[tools."npm:prettier"]]
 version = "3.10.3"
