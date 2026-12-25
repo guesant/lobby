@@ -153,7 +153,10 @@ def osv_reporter(directory, *args):
 def compare_osv(baseline, root, temporary, reports):
     scan_osv(baseline, temporary / "base.json")
     status = scan_osv(root, temporary / "candidate.json")
-    run(["sudo", "-n", os.environ["CONTAINER_RUNTIME"], "pull", OSV_REPORTER_IMAGE], root)
+    run(
+        ["sudo", "-n", os.environ["CONTAINER_RUNTIME"], "pull", OSV_REPORTER_IMAGE],
+        root,
+    )
     full = osv_reporter(
         temporary,
         "--new=/candidate.json",
