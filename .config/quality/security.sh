@@ -42,7 +42,10 @@ scan_osv() {
 
   if differential_scan; then
 
-    python .config/quality/dependency_regression.py osv
+    # shellcheck source=.config/lima/toolchain.env
+    . .config/lima/toolchain.env
+
+    CONTAINER_RUNTIME="$CONTAINER_RUNTIME" python .config/quality/dependency_regression.py osv
 
     return
 

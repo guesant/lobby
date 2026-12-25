@@ -3,7 +3,6 @@
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -38,29 +37,6 @@ def relative_location(value, root):
     if ".." in path.parts or not path.parts:
         raise ValueError(f"Invalid report location: {value}")
     return path.as_posix()
-
-
-def osv_findings(report, root):
-    if report["version"] != "2.1.0" or not report["runs"]:
-        raise ValueError("Invalid OSV SARIF report")
-    findings = Counter()
-    for run in report["runs"]:
-        if run["tool"]["driver"]["name"] != "osv-scanner":
-            raise ValueError("Unexpected SARIF producer")
-        for result in run["results"]:
-            locations = result["locations"]
-            if not locations:
-                raise ValueError("OSV result has no location")
-            for location in locations:
-                uri = location["physicalLocation"]["artifactLocation"]["uri"]
-                key = (
-                    required_string(result["ruleId"]),
-                    required_string(result["message"]["text"]),
-                    required_string(result["level"]),
-                    relative_location(uri, root),
-                )
-                findings[key] += 1
-    return findings
 
 
 def trivy_findings(report, root):
@@ -106,6 +82,10 @@ def run(args, root, *, check=True):
     return subprocess.run(args, cwd=root, check=check)
 
 
+# Official image: osv-reporter is not released as a standalone binary.
+OSV_REPORTER_IMAGE = "ghcr.io/google/osv-scanner-action:v2.7.1@sha256:3fa25659351c9a5527b30d73b6f3c2ee0bcac106d6220948211d87379d08f243"
+
+
 def scan_osv(root, output):
     result = run(
         [
@@ -114,7 +94,7 @@ def scan_osv(root, output):
             "source",
             "--recursive",
             "--format",
-            "sarif",
+            "json",
             "--output-file",
             str(output),
             ".",
@@ -124,10 +104,73 @@ def scan_osv(root, output):
     )
     if result.returncode not in (0, 1):
         raise ValueError(f"OSV Scanner failed with exit code {result.returncode}")
-    findings = osv_findings(read_json(output), root)
-    if bool(findings) != (result.returncode == 1):
-        raise ValueError("OSV exit code and SARIF findings disagree")
-    return findings
+    report = read_json(output)
+    if not isinstance(report["results"], (list, type(None))):
+        raise ValueError("Invalid OSV JSON results")
+    for source in report["results"] or []:
+        source["source"]["path"] = relative_location(source["source"]["path"], root)
+        if not isinstance(source["packages"], list):
+            raise ValueError("Invalid OSV package results")
+    output.write_text(json.dumps(report), encoding="utf-8")
+    output.chmod(0o644)
+    return result.returncode
+
+
+def osv_reporter(directory, *args):
+    result = subprocess.run(
+        [
+            "sudo",
+            "-n",
+            os.environ["CONTAINER_RUNTIME"],
+            "run",
+            "--rm",
+            "--pull=never",
+            "--network=none",
+            "--read-only",
+            "--cap-drop=ALL",
+            "--security-opt=no-new-privileges",
+            "--mount",
+            f"type=bind,src={directory / 'base.json'},dst=/base.json,readonly",
+            "--mount",
+            f"type=bind,src={directory / 'candidate.json'},dst=/candidate.json,readonly",
+            "--entrypoint",
+            "/root/osv-reporter",
+            OSV_REPORTER_IMAGE,
+            *args,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    # Reporter may return zero on unreadable reports; do not accept diagnostics.
+    if result.stderr:
+        print(result.stderr, file=sys.stderr, end="")
+        raise ValueError("OSV Reporter emitted diagnostics")
+    if result.returncode not in (0, 1):
+        raise ValueError(f"OSV Reporter failed with exit code {result.returncode}")
+    return result
+
+
+def compare_osv(baseline, root, temporary, reports):
+    scan_osv(baseline, temporary / "base.json")
+    status = scan_osv(root, temporary / "candidate.json")
+    run(["sudo", "-n", os.environ["CONTAINER_RUNTIME"], "pull", OSV_REPORTER_IMAGE], root)
+    full = osv_reporter(
+        temporary,
+        "--new=/candidate.json",
+        "--output-files=sarif:#stdout",
+        "--fail-on-vuln=true",
+    )
+    if full.returncode != status or not json.loads(full.stdout)["runs"]:
+        raise ValueError("OSV Scanner and Reporter disagree on full scan")
+    (reports / "osv.sarif").write_text(full.stdout, encoding="utf-8")
+    diff = osv_reporter(
+        temporary,
+        "--old=/base.json",
+        "--new=/candidate.json",
+        "--fail-on-vuln=true",
+    )
+    print(diff.stdout, end="", flush=True)
+    return diff.returncode
 
 
 def scan_trivy(root, output, cache, *, baseline):
@@ -200,10 +243,7 @@ def compare(scanner):
         run([*git, "worktree", "add", "--detach", str(baseline), sha], root)
         try:
             if scanner == "osv":
-                base = scan_osv(baseline, temporary / "base.sarif")
-                candidate_report = temporary / "candidate.sarif"
-                candidate = scan_osv(root, candidate_report)
-                shutil.copyfile(candidate_report, reports / "osv.sarif")
+                return compare_osv(baseline, root, temporary, reports)
             elif scanner == "trivy":
                 cache = temporary / "trivy-cache"
                 base = scan_trivy(
