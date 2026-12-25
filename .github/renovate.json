@@ -62,6 +62,16 @@
       "matchPackageNames": ["uv", "astral-sh/uv"],
       "groupName": "UV toolchain",
       "minimumGroupSize": 2
+    },
+    {
+      "matchManagers": ["mise", "custom.regex"],
+      "matchPackageNames": [
+        "google/osv-scanner",
+        "aqua:google/osv-scanner",
+        "ghcr.io/google/osv-scanner-action"
+      ],
+      "groupName": "OSV Scanner and Reporter",
+      "minimumGroupSize": 2
     }
   ],
   "composer": {
@@ -156,6 +166,18 @@
       "packageNameTemplate": "astral-sh/uv",
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Official OSV Reporter image",
+      "managerFilePatterns": [
+        "/^\\.config\\/quality\\/dependency_regression\\.py$/"
+      ],
+      "matchStrings": [
+        "(?<depName>ghcr\\.io/google/osv-scanner-action):(?<currentValue>v\\d+\\.\\d+\\.\\d+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
     }
   ],
   "customDatasources": {

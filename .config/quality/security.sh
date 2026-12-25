@@ -32,7 +32,24 @@ scan_secrets() (
 
 )
 
+differential_scan() {
+
+  [[ ${GITHUB_ACTIONS:-} == true && (${GITHUB_EVENT_NAME:-} == pull_request || ${GITHUB_EVENT_NAME:-} == merge_group) ]]
+
+}
+
 scan_osv() {
+
+  if differential_scan; then
+
+    # shellcheck source=.config/lima/toolchain.env
+    . .config/lima/toolchain.env
+
+    CONTAINER_RUNTIME="$CONTAINER_RUNTIME" python .config/quality/dependency_regression.py osv
+
+    return
+
+  fi
 
   local result=0
 
@@ -54,6 +71,14 @@ scan_osv() {
 }
 
 scan_trivy() (
+
+  if differential_scan; then
+
+    python .config/quality/dependency_regression.py trivy
+
+    return
+
+  fi
 
   local inventory result=0
 
