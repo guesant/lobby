@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+python .config/quality/dependency_regression_test.py
+
 for test_name in format integration provision; do
 
   bash ".config/shell/quality-test-$test_name.sh"
