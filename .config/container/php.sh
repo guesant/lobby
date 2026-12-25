@@ -3,11 +3,54 @@
 # shellcheck source=.config/lima/toolchain.env
 . .config/lima/toolchain.env
 
-php_image=yiisoftware/yii-php:8.4-fpm@sha256:9adc118d2fe51e1dfe4cf3bd01c521961ba0bdfd9e94f02f7624308eb63a91b0
+php_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
+
+php_image=
 
 php_cache_dir=${COMPOSER_CACHE_DIR:-"$PWD/.cache/composer"}
 
+ensure_php_image() {
+
+  if [[ -n $php_image ]]; then
+
+    return 0
+
+  fi
+
+  local expected actual embedded image
+
+  expected=$(python "$php_root/.config/quality/php_version.py") || return
+
+  image=$(sudo -n "$CONTAINER_RUNTIME" build \
+    --quiet \
+    --target toolchain \
+    --file "$php_root/src/container/Containerfile" "$php_root/src") || return
+
+  actual=$(sudo -n "$CONTAINER_RUNTIME" run \
+    --rm \
+    --network=none \
+    --entrypoint php "$image" -r 'echo PHP_VERSION;') || return
+
+  embedded=$(sudo -n "$CONTAINER_RUNTIME" run \
+    --rm \
+    --network=none \
+    --entrypoint frankenphp "$image" php-cli -r 'echo PHP_VERSION;') || return
+
+  if [[ $actual != "$expected" || $embedded != "$expected" ]]; then
+
+    printf 'PHP version mismatch: expected %s, CLI %s, FrankenPHP %s\n' "$expected" "$actual" "$embedded" >&2
+
+    return 1
+
+  fi
+
+  php_image=$image
+
+}
+
 run_php_container() {
+
+  ensure_php_image || return
 
   local variable
 
@@ -42,6 +85,6 @@ run_php_container() {
 
 run_composer() {
 
-  run_php_container composer.phar "$@"
+  run_php_container composer "$@"
 
 }

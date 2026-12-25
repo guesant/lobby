@@ -18,6 +18,12 @@ tasks = {
       cache = false
     }
   }
+  "php-version-check" = {
+    script = "bash .config/tasks/yii.sh version:check"
+    options = {
+      cache = false
+    }
+  }
   "yii-install-check-dependencies" = {
     script = "bash .config/tasks/yii.sh install"
     options = {

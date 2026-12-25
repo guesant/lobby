@@ -72,12 +72,22 @@
       ],
       "groupName": "OSV Scanner and Reporter",
       "minimumGroupSize": 2
+    },
+    {
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": ["dunglas/frankenphp"],
+      "versioning": "regex:^1-php(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-bookworm$"
+    },
+    {
+      "matchManagers": ["composer", "dockerfile"],
+      "matchPackageNames": ["containerbase/php-prebuild", "dunglas/frankenphp"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "groupName": "PHP runtime and Composer platform",
+      "minimumGroupSize": 2,
+      "automerge": false
     }
   ],
   "composer": {
-    "constraints": {
-      "php": "8.4"
-    },
     "lockFileMaintenance": {
       "enabled": true
     }
@@ -108,16 +118,6 @@
       "depNameTemplate": "debian-13-generic-amd64",
       "datasourceTemplate": "custom.debian-cloud-image",
       "versioningTemplate": "regex:^(?<major>\\d{8})-(?<minor>\\d+)$"
-    },
-    {
-      "customType": "regex",
-      "description": "Yii PHP toolchain image",
-      "managerFilePatterns": ["/^\\.config\\/container\\/php\\.sh$/"],
-      "matchStrings": [
-        "(?<depName>yiisoftware\\/yii-php):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
-      ],
-      "datasourceTemplate": "docker",
-      "versioningTemplate": "docker"
     },
     {
       "customType": "regex",
