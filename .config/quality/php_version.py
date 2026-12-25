@@ -89,6 +89,81 @@ def check(root):
     return version
 
 
+def locked_versions(lock):
+    return {
+        package["name"]: package["version"]
+        for group in ("packages", "packages-dev")
+        for package in lock[group]
+    }
+
+
+def numeric_version(version):
+    match = re.fullmatch(r"v?(\d+(?:\.\d+){0,3})", version)
+    require(match, f"Cannot determine major version of {version!r}")
+    parts = tuple(map(int, match.group(1).split(".")))
+    return parts + (0,) * (4 - len(parts))
+
+
+def non_major_constraints(versions):
+    constraints = []
+    for name, version in sorted(versions.items()):
+        major = numeric_version(version)[0]
+        constraints.extend(["--with", f"{name}:>={version},<{major + 1}.0.0"])
+    return constraints
+
+
+def check_non_major(before, after):
+    for name in sorted(before.keys() & after.keys()):
+        if before[name] == after[name]:
+            continue
+        old = numeric_version(before[name])
+        new = numeric_version(after[name])
+        require(
+            old[0] == new[0] and new >= old,
+            f"Automatic PHP update cannot change {name} from "
+            f"{before[name]} to {after[name]} (major upgrade or downgrade)",
+        )
+
+
+def update_lock(src, original_lock):
+    lock = src / "composer.lock"
+    versions = locked_versions(json.loads(original_lock))
+    command = [
+        "composer",
+        "update",
+        "--no-install",
+        "--no-scripts",
+        "--no-plugins",
+        "--no-interaction",
+        "--no-progress",
+        "--ignore-platform-req=ext-*",
+        "--ignore-platform-req=lib-*",
+    ]
+    try:
+        subprocess.run([*command, "--lock"], cwd=src, check=True)
+    except subprocess.CalledProcessError as error:
+        # Composer exit code 2 denotes dependency resolution failure.
+        # Do not retry unrelated tool, network or configuration errors.
+        if error.returncode != 2:
+            raise
+        lock.write_bytes(original_lock)
+        print(
+            "PHP lock-only resolution failed; retrying with non-major changes",
+            file=sys.stderr,
+        )
+        subprocess.run(
+            [*command, "--minimal-changes", *non_major_constraints(versions)],
+            cwd=src,
+            check=True,
+        )
+        check_non_major(versions, locked_versions(json.loads(lock.read_bytes())))
+    else:
+        require(
+            versions == locked_versions(json.loads(lock.read_bytes())),
+            "Composer lock-only update unexpectedly changed package versions",
+        )
+
+
 def sync(root):
     """Run only in Renovate's isolated toolchain with the selected PHP version."""
     version = image_version(root)
@@ -113,22 +188,7 @@ def sync(root):
     data["require"]["php"] = version
     try:
         manifest.write_text(json.dumps(data, indent=4, ensure_ascii=False) + "\n")
-        subprocess.run(
-            [
-                "composer",
-                "update",
-                "--lock",
-                "--no-install",
-                "--no-scripts",
-                "--no-plugins",
-                "--no-interaction",
-                "--no-progress",
-                "--ignore-platform-req=ext-*",
-                "--ignore-platform-req=lib-*",
-            ],
-            cwd=src,
-            check=True,
-        )
+        update_lock(src, original_lock)
         check(root)
         subprocess.run(
             [

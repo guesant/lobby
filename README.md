@@ -111,8 +111,12 @@ infere a versão desse requisito.
 
 O Renovate atualiza apenas a imagem para mudar a versão do PHP. Um comando
 pós-atualização sincroniza o requisito exato do Composer e regenera o lockfile
-com o PHP selecionado, sem atualizar outras dependências intencionalmente.
-Se as dependências bloqueadas forem incompatíveis, a atualização falha.
+com o PHP selecionado. Primeiro tenta manter todas as versões bloqueadas.
+Se houver conflito de resolução, tenta novamente com mudanças mínimas e
+restrições temporárias que impedem aumentos de major e downgrades de
+pacotes já bloqueados, inclusive transitivos e de desenvolvimento.
+O manifesto não tem suas restrições de bibliotecas ampliadas. Se não houver
+uma solução compatível, o sincronizador restaura os arquivos e falha.
 O CI valida as extensões reais da imagem e rejeita qualquer divergência.
 As bibliotecas PHP continuam recebendo atualizações pelo Composer.
 
