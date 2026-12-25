@@ -1,6 +1,6 @@
 FROM composer/composer:2-bin@sha256:d3e0428ae2845c9a97ffc106720a3eacd8316729f976b760b29c226a84fce6af AS composer
 
-FROM dunglas/frankenphp:1-php8.4-bookworm@sha256:984d856f4e0e356d60a1e0f62f54dd41c06abc65613ddda809ad0d7258599f50 AS base
+FROM dunglas/frankenphp:1-php8.4.29-bookworm@sha256:984d856f4e0e356d60a1e0f62f54dd41c06abc65613ddda809ad0d7258599f50 AS base
 
 RUN apt-get update && apt-get install -y --no-install-recommends 'unzip=6.0-28*' \
     && rm -rf /var/lib/apt/lists/*
@@ -22,11 +22,14 @@ RUN install-php-extensions \
 
 ENV LC_ALL=C.UTF-8
 
+FROM base AS toolchain
+COPY --from=composer /composer /usr/bin/composer
+
 #
 # Development
 #
 
-FROM base AS dev
+FROM toolchain AS dev
 ARG USER_ID=10001
 ARG GROUP_ID=10001
 ARG USER_NAME=appuser
@@ -34,8 +37,6 @@ ARG GROUP_NAME=appuser
 
 RUN install-php-extensions \
     xdebug
-
-COPY --from=composer /composer /usr/bin/composer
 
 # Based on https://frankenphp.dev/docs/docker/#running-as-a-non-root-user
 RUN \
@@ -54,11 +55,12 @@ COPY container/dev/Caddyfile /etc/frankenphp/Caddyfile
 # Production
 #
 
-FROM base AS prod-builder
-COPY --from=composer /composer /usr/bin/composer
+FROM toolchain AS prod-builder
 COPY .. /app
 RUN --mount=type=cache,target=/tmp/cache \
+    composer validate --strict --no-check-all --check-lock --no-check-publish && \
     composer install --no-dev --no-progress --no-interaction --classmap-authoritative && \
+    composer check-platform-reqs --no-dev && \
     rm composer.lock composer.json
 
 FROM base AS prod

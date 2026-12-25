@@ -249,6 +249,12 @@ lint() {
 
   lint_languages || status=1
 
+  if [[ -f src/composer.json ]]; then
+
+    python .config/quality/php_version.py || status=1
+
+  fi
+
   if [[ $php_checks != --without-php && -f src/composer.json ]]; then
 
     bash .config/tasks/yii.sh lint || status=1

@@ -100,3 +100,23 @@ absoluto para `tatu`.
 ## Atualizações de dependências
 
 O workflow do Renovate usa o arquivo [de configuração](.github/renovate.json).
+
+### Versão do PHP
+
+O estágio `base` de `src/container/Containerfile` define a imagem PHP
+com versão completa e digest. Desenvolvimento, produção e a toolchain
+de CI derivam dessa mesma imagem. O requisito exato em
+`src/composer.json` é o espelho necessário para o Composer, e o Rector
+infere a versão desse requisito.
+
+O Renovate agrupa mudanças de versão do PHP no Containerfile e no Composer.
+Atualizações incompletas ou divergentes não passam pelo lint. A atualização
+do lockfile é responsabilidade do Composer.
+
+```bash
+./tatu tasks php-version-check
+```
+
+Essa tarefa valida a versão declarada, o lockfile, o PHP CLI, o PHP
+embarcado no FrankenPHP e os requisitos reais de plataforma. Não aceita
+outra versão de patch, nem uma faixa de versões do PHP.

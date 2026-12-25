@@ -7,7 +7,17 @@ set -euo pipefail
 
 task=${1:?Yii task required}
 
+version_check() {
+
+  run_composer validate --strict --no-check-all --check-lock --no-check-publish || return
+
+  run_composer check-platform-reqs --lock
+
+}
+
 install_dependencies() {
+
+  version_check || return
 
   run_composer install --no-interaction --no-progress --prefer-dist "$@"
 
@@ -34,8 +44,6 @@ build() (
   cd "$stage/app"
 
   mkdir -p public/assets runtime
-
-  run_composer validate --no-check-publish
 
   install_dependencies --no-dev --optimize-autoloader
 
@@ -176,6 +184,8 @@ cd src
 case $task in
 
   install) install_dependencies ;;
+
+  version:check) version_check ;;
 
   run) serve_application ;;
 
