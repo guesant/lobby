@@ -109,9 +109,12 @@ de CI derivam dessa mesma imagem. O requisito exato em
 `src/composer.json` é o espelho necessário para o Composer, e o Rector
 infere a versão desse requisito.
 
-O Renovate agrupa mudanças de versão do PHP no Containerfile e no Composer.
-Atualizações incompletas ou divergentes não passam pelo lint. A atualização
-do lockfile é responsabilidade do Composer.
+O Renovate atualiza apenas a imagem para mudar a versão do PHP. Um comando
+pós-atualização sincroniza o requisito exato do Composer e regenera o lockfile
+com o PHP selecionado, sem atualizar outras dependências intencionalmente.
+Se as dependências bloqueadas forem incompatíveis, a atualização falha.
+O CI valida as extensões reais da imagem e rejeita qualquer divergência.
+As bibliotecas PHP continuam recebendo atualizações pelo Composer.
 
 ```bash
 ./tatu tasks php-version-check

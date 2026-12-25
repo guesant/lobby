@@ -74,17 +74,26 @@
       "minimumGroupSize": 2
     },
     {
-      "matchManagers": ["dockerfile"],
-      "matchPackageNames": ["dunglas/frankenphp"],
-      "versioning": "regex:^1-php(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-bookworm$"
+      "matchManagers": ["composer"],
+      "matchPackageNames": ["php", "containerbase/php-prebuild"],
+      "enabled": false
     },
     {
-      "matchManagers": ["composer", "dockerfile"],
-      "matchPackageNames": ["containerbase/php-prebuild", "dunglas/frankenphp"],
-      "matchUpdateTypes": ["major", "minor", "patch"],
-      "groupName": "PHP runtime and Composer platform",
-      "minimumGroupSize": 2,
-      "automerge": false
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": ["dunglas/frankenphp"],
+      "matchFileNames": ["src/container/Containerfile"],
+      "versioning": "regex:^1-php(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-bookworm$",
+      "separateMinorPatch": true,
+      "separateMultipleMinor": true,
+      "automerge": false,
+      "postUpgradeTasks": {
+        "commands": ["python -I -B /unified-bootstrap/php_version.py --sync"],
+        "fileFilters": ["src/composer.json", "src/composer.lock"],
+        "executionMode": "branch",
+        "installTools": {
+          "python": {}
+        }
+      }
     }
   ],
   "composer": {

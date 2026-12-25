@@ -2,6 +2,7 @@
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from xml.etree import ElementTree
@@ -16,14 +17,8 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def check(root):
-    src = root / "src"
-    manifest = json.loads((src / "composer.json").read_text())
-    lock = json.loads((src / "composer.lock").read_text())
-    renovate = json.loads((root / ".github/renovate.json").read_text())
-    containerfile = (src / "container/Containerfile").read_text()
-    rector = (src / "rector.php").read_text()
-    psalm = ElementTree.parse(src / "psalm.xml").getroot()
+def image_version(root):
+    containerfile = (root / "src/container/Containerfile").read_text()
 
     stages = re.findall(
         r"^FROM[ \t]+(\S+)[ \t]+AS[ \t]+([\w-]+)[ \t]*$", containerfile, re.M
@@ -48,6 +43,18 @@ def check(root):
         and parents.get("prod") == "base",
         "Containerfile: all PHP stages must derive from the shared base",
     )
+
+    return version
+
+
+def check(root):
+    src = root / "src"
+    version = image_version(root)
+    manifest = json.loads((src / "composer.json").read_text())
+    lock = json.loads((src / "composer.lock").read_text())
+    renovate = json.loads((root / ".github/renovate.json").read_text())
+    rector = (src / "rector.php").read_text()
+    psalm = ElementTree.parse(src / "psalm.xml").getroot()
 
     require(manifest["require"]["php"] == version, "composer.json: PHP mismatch")
     require(lock["platform"]["php"] == version, "composer.lock: PHP mismatch")
@@ -82,9 +89,83 @@ def check(root):
     return version
 
 
+def sync(root):
+    """Run only in Renovate's isolated toolchain with the selected PHP version."""
+    version = image_version(root)
+    src = root / "src"
+    manifest = src / "composer.json"
+    lock = src / "composer.lock"
+    original_manifest = manifest.read_text()
+    original_lock = lock.read_bytes()
+    data = json.loads(original_manifest)
+    if data["require"]["php"] == version:
+        check(root)
+        return version
+
+    # Containerbase installs and activates the exact runtime in this bot container.
+    # Never run project scripts or Composer plugins with Renovate credentials.
+    subprocess.run(["install-tool", "php", version], check=True)
+    actual = subprocess.check_output(
+        ["php", "-r", "echo PHP_VERSION;"], text=True
+    ).strip()
+    require(actual == version, "Renovate PHP runtime does not match the image")
+    subprocess.run(["install-tool", "composer"], check=True)
+    data["require"]["php"] = version
+    try:
+        manifest.write_text(json.dumps(data, indent=4, ensure_ascii=False) + "\n")
+        subprocess.run(
+            [
+                "composer",
+                "update",
+                "--lock",
+                "--no-install",
+                "--no-scripts",
+                "--no-plugins",
+                "--no-interaction",
+                "--no-progress",
+                "--ignore-platform-req=ext-*",
+                "--ignore-platform-req=lib-*",
+            ],
+            cwd=src,
+            check=True,
+        )
+        check(root)
+        subprocess.run(
+            [
+                "composer",
+                "validate",
+                "--strict",
+                "--no-check-all",
+                "--check-lock",
+                "--no-check-publish",
+                "--no-plugins",
+                "--no-scripts",
+            ],
+            cwd=src,
+            check=True,
+        )
+    except Exception:
+        manifest.write_text(original_manifest)
+        lock.write_bytes(original_lock)
+        raise
+    return version
+
+
 if __name__ == "__main__":
     try:
-        print(check(Path(__file__).resolve().parents[2]))
-    except (OSError, ValueError, KeyError, TypeError, ElementTree.ParseError) as error:
+        if sys.argv[1:] == ["--sync"]:
+            print(sync(Path.cwd()))
+        elif not sys.argv[1:]:
+            print(check(Path(__file__).resolve().parents[2]))
+        else:
+            raise ValueError("Usage: php_version.py [--sync]")
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        ElementTree.ParseError,
+        subprocess.CalledProcessError,
+    ) as error:
         print(f"PHP alignment: {error}", file=sys.stderr)
         sys.exit(1)

@@ -79,7 +79,8 @@ jobs:
             /tmp:/tmp;
             ${{ github.workspace }}/.config/mise:/unified-bootstrap/mise:ro;
             ${{ github.workspace }}/.config/lima/toolchain.env:/unified-bootstrap/toolchain.env:ro;
-            ${{ github.workspace }}/.config/lima/provision/mise.sh:/unified-bootstrap/install-mise.sh:ro
+            ${{ github.workspace }}/.config/lima/provision/mise.sh:/unified-bootstrap/install-mise.sh:ro;
+            ${{ github.workspace }}/.config/quality/php_version.py:/unified-bootstrap/php_version.py:ro
 
         env:
 
@@ -95,7 +96,7 @@ jobs:
 
           RENOVATE_ALLOW_SCRIPTS: "false"
 
-          RENOVATE_ALLOWED_COMMANDS: '["^uv lock --no-build --project \\.config/quality/semgrep$"]'
+          RENOVATE_ALLOWED_COMMANDS: '["^uv lock --no-build --project \\.config/quality/semgrep$", "^python -I -B /unified-bootstrap/php_version\\.py --sync$"]'
 
           RENOVATE_ALLOW_PLUGINS: "false"
 
