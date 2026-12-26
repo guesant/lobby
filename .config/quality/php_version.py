@@ -111,9 +111,7 @@ def locked_packages(lock):
 
 
 def locked_versions(lock):
-    return {
-        name: package["version"] for name, package in locked_packages(lock).items()
-    }
+    return {name: package["version"] for name, package in locked_packages(lock).items()}
 
 
 def numeric_version(version):
