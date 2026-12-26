@@ -5,10 +5,17 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 
-from php_version import check, check_non_major, non_major_constraints, sync
+from php_version import (
+    check,
+    check_automated_update,
+    check_non_major,
+    non_major_constraints,
+    sync,
+)
 
 
 class PhpVersionTest(unittest.TestCase):
@@ -230,6 +237,49 @@ class PhpVersionTest(unittest.TestCase):
     def test_non_major_rejects_unknown_versions(self):
         with self.assertRaisesRegex(ValueError, "Cannot determine major"):
             non_major_constraints({"vendor/a": "dev-main"})
+
+    def test_automated_update_policy(self):
+        now = datetime(2026, 12, 25, tzinfo=UTC)
+        manifest = {"require": {"php": "8.4.29", "vendor/a": "^1.0"}}
+
+        def lock(version, published="2026-12-01T00:00:00+00:00"):
+            return {
+                "packages": [
+                    {
+                        "name": "vendor/a",
+                        "version": version,
+                        "published-time": published,
+                    }
+                ],
+                "packages-dev": [],
+            }
+
+        before = lock("1.0.0")
+        check_automated_update(manifest, before, manifest, lock("1.1.0"), now)
+        for version, published, message in (
+            ("2.0.0", "2026-12-01T00:00:00+00:00", "incidental major"),
+            ("0.9.0", "2026-12-01T00:00:00+00:00", "downgrade"),
+            ("1.1.0", None, "no verified publication"),
+            ("1.1.0", "2026-12-24T00:00:00+00:00", "cooldown"),
+        ):
+            with self.subTest(version=version, published=published):
+                with self.assertRaisesRegex(ValueError, message):
+                    check_automated_update(
+                        manifest, before, manifest, lock(version, published), now
+                    )
+        updated = {"require": {"php": "8.4.29", "vendor/a": "^2.0"}}
+        check_automated_update(manifest, before, updated, lock("2.0.0"), now)
+        updated["require"]["php"] = "8.5.0"
+        with self.assertRaisesRegex(ValueError, "incidental major"):
+            check_automated_update(manifest, before, updated, lock("2.0.0"), now)
+
+    def test_platform_ignore_policy(self):
+        self.change_json(
+            ".github/renovate.json",
+            lambda data: data["composer"].update(composerIgnorePlatformReqs=["php"]),
+        )
+        with self.assertRaisesRegex(ValueError, "only extension"):
+            check(self.root)
 
 
 if __name__ == "__main__":

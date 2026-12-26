@@ -118,7 +118,22 @@ pacotes já bloqueados, inclusive transitivos e de desenvolvimento.
 O manifesto não tem suas restrições de bibliotecas ampliadas. Se não houver
 uma solução compatível, o sincronizador restaura os arquivos e falha.
 O CI valida as extensões reais da imagem e rejeita qualquer divergência.
-As bibliotecas PHP continuam recebendo atualizações pelo Composer.
+As bibliotecas PHP continuam recebendo atualizações pelo gerenciador nativo
+do Composer, com mudanças mínimas e resolução conjunta de dependências.
+Renovate propõe séries intermediárias independentes, inclusive incompatíveis,
+sem aguardar aprovação do CI para abrir o PR. As branches são reavaliadas
+quando ficam atrás da branch base. Os limites de criação de PRs continuam
+aplicáveis. Atualizações do PHP e majors explícitas exigem revisão manual.
+
+O Composer 2.11 aplica o cooldown de sete dias. O Asset Packagist não é
+obrigado a fornecer data de publicação, por isso o CI bloqueia versões novas
+ou alteradas sem data verificável nos PRs do Renovate. Também bloqueia
+downgrades e majors incidentais, inclusive na manutenção do lockfile.
+Majors diretas com requisito alterado e sem mudança do PHP podem ser
+revisadas manualmente. Migrações que exigem outras majors ou metadados
+indisponíveis devem ser avaliadas em uma branch manual. O CI continua
+validando todos os requisitos reais de plataforma, sem exceção para PHP.
+A resolução auxiliar ignora apenas extensões e bibliotecas de sistema.
 
 ```bash
 ./tatu tasks php-version-check

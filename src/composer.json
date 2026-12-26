@@ -97,7 +97,13 @@
     },
     "config": {
         "sort-packages": true,
-        "bump-after-update": true,
+        "bump-after-update": false,
+        "update-with-minimal-changes": true,
+        "policy": {
+            "cooldown": {
+                "period": "7 days"
+            }
+        },
         "allow-plugins": {
             "yiisoft/config": true,
             "codeception/c3": true,
@@ -108,7 +114,8 @@
         {
             "name": "asset-packagist",
             "type": "composer",
-            "url": "https://asset-packagist.org"
+            "url": "https://asset-packagist.org",
+            "require-published-time": false
         }
     ]
 }
