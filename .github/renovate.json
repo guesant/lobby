@@ -75,6 +75,11 @@
     },
     {
       "matchManagers": ["composer"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      "matchManagers": ["composer"],
       "matchPackageNames": ["php", "containerbase/php-prebuild"],
       "enabled": false
     },
@@ -85,6 +90,8 @@
       "versioning": "regex:^1-php(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-bookworm$",
       "separateMinorPatch": true,
       "separateMultipleMinor": true,
+      "separateMultipleMajor": true,
+      "prCreation": "immediate",
       "automerge": false,
       "postUpgradeTasks": {
         "commands": ["python -I -B /unified-bootstrap/php_version.py --sync"],
@@ -97,8 +104,19 @@
     }
   ],
   "composer": {
+    "constraints": {
+      "composer": "^2.11"
+    },
+    "composerIgnorePlatformReqs": ["ext-*", "lib-*"],
+    "constraintsFiltering": "none",
+    "prCreation": "immediate",
+    "separateMinorPatch": true,
+    "separateMultipleMinor": true,
+    "separateMultipleMajor": true,
+    "postUpdateOptions": ["composerWithAll"],
     "lockFileMaintenance": {
-      "enabled": true
+      "enabled": true,
+      "automerge": false
     }
   },
   "mise": {
