@@ -7,6 +7,9 @@
   ],
   "automerge": false,
   "minimumReleaseAge": "7 days",
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 0,
+  "branchConcurrentLimit": 0,
   "platformAutomerge": false,
   "rebaseWhen": "behind-base-branch",
   "packageRules": [
