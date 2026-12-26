@@ -1,6 +1,6 @@
 FROM composer/composer:2-bin@sha256:d3e0428ae2845c9a97ffc106720a3eacd8316729f976b760b29c226a84fce6af AS composer
 
-FROM dunglas/frankenphp:1-php8.5.13-bookworm@sha256:6de8aba6522e0847b195b2501607a4f886d7a4b38cc1594f69330505b5990a4a AS base
+FROM dunglas/frankenphp:1-php8.6.0-bookworm@sha256:26252c7257afc267daf2a65d29c55d2ec24a84a77b5d57535b1b249fafcdec30 AS base
 
 RUN apt-get update && apt-get install -y --no-install-recommends 'unzip=6.0-28*' \
     && rm -rf /var/lib/apt/lists/*
