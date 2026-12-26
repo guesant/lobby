@@ -8,4 +8,4 @@ dependencies = ["semgrep==1.190.0"]
 package = false
 # Semgrep 1.190.0 pins vulnerable versions. Remove these overrides once
 # upstream permits the patched dependencies.
-override-dependencies = ["mcp==1.30.0", "wcmatch==13.0.1"]
+override-dependencies = ["mcp==2.4.0", "wcmatch==13.0.1"]
