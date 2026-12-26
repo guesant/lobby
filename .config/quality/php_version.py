@@ -9,8 +9,6 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from xml.etree import ElementTree
 
-from dependency_regression import base_sha
-
 IMAGE = re.compile(
     r"dunglas/frankenphp:1-php(\d+\.\d+\.\d+)-bookworm@sha256:[a-f0-9]{64}"
 )
@@ -188,11 +186,15 @@ def check_ci_update(root):
     payload = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     if not payload["pull_request"]["head"]["ref"].startswith("renovate/"):
         return
-    sha = base_sha("pull_request", payload)
+    sha = payload["pull_request"]["base"]["sha"]
+    require(re.fullmatch(r"[0-9a-f]{40}", sha), "Invalid pull request base SHA")
 
     def baseline(path):
         return json.loads(
-            subprocess.check_output(["git", "show", f"{sha}:{path}"], cwd=root)
+            subprocess.check_output(
+                ["git", "show", "--no-ext-diff", "--no-textconv", f"{sha}:{path}"],
+                cwd=root,
+            )
         )
 
     check_automated_update(
